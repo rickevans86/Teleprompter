@@ -42,3 +42,7 @@ Recorded by Claude under [issue #9](https://github.com/rickevans86/Teleprompter/
 - The existing secret names (`RELEASE_KEYSTORE_B64`, `RELEASE_KEYSTORE_PATH`) were kept instead of the prompt's `RELEASE_KEYSTORE_BASE64` and `RELEASE_KEYSTORE_FILE`, because the secrets already exist and were verified.
 - Updates compare the release tag's trailing number with `BuildConfig.VERSION_CODE`. The startup check is skipped in debug builds, which are signed with a different key and would be offered an APK that cannot install over them.
 - The first release published by this workflow is the first one signed with the release key, so it cannot install over the debug-signed v1.1.0 and installed copies must be uninstalled first.
+
+## 2026-11-29 · Optional local Wi-Fi QR pairing
+
+Rick approved QR pairing alongside Bluetooth for issue #11. The host binds a TLS listener to a private Wi-Fi IPv4 address. The QR code carries the address, port, a certificate pin, and a random token that expires when Wi-Fi sharing stops. Both transports feed the existing playback session. Pairing does not require internet access. Codex implemented the change.

@@ -6,7 +6,6 @@ import android.bluetooth.BluetoothServerSocket
 import android.bluetooth.BluetoothSocket
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
-import dev.telepromptor.protocol.MAX_WIRE_BYTES
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -17,7 +16,6 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.io.BufferedInputStream
-import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.util.UUID
 import javax.inject.Inject
@@ -147,17 +145,9 @@ class RfcommTransport
             scope.launch {
                 try {
                     val input = BufferedInputStream(socket.inputStream)
-                    val line = ByteArrayOutputStream()
                     while (true) {
-                        val byte = input.read()
-                        if (byte == -1) break
-                        if (byte == 10) {
-                            inbox.send(LinkEvent.Line(peer, line.toString(Charsets.UTF_8.name())))
-                            line.reset()
-                        } else {
-                            if (line.size() >= MAX_WIRE_BYTES) throw IOException("Message too large")
-                            line.write(byte)
-                        }
+                        val line = input.readWireLine() ?: break
+                        inbox.send(LinkEvent.Line(peer, line))
                     }
                 } catch (_: Exception) {
                     // Socket failure is reported through Closed.

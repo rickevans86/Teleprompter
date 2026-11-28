@@ -43,3 +43,9 @@
 - Rebuilt the task board from current GitHub Issues; it had listed #3, #4 and #7 as in-progress after they moved to review.
 
 [Issue #9](https://github.com/rickevans86/Teleprompter/issues/9)
+
+## 2026-11-29 · Codex · Issues #3, #4, #7, #9, and #11
+
+- Integrated the stacked Claude-authored PRs #5, #6, #8, and #10 into main in a single fast-forward. The Android build, JVM tests, and lint checks passed locally.
+- Adjusted automated release version codes to exceed the earlier APK and protected the temporary keystore file with restrictive permissions in commit `9512f2d`.
+- Implemented optional local Wi-Fi QR pairing for issue #11. Built the debug APK and instrumentation APK, passed 25 JVM tests, and passed ktlint and detekt. Android instrumentation and physical two-phone pairing were not run because there was no connected Android device or hardware-enabled emulator.

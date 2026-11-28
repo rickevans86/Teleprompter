@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.telepromptor.bluetooth.LiveSession
 import dev.telepromptor.protocol.RetryDelay
 import dev.telepromptor.protocol.Role
+import dev.telepromptor.wifi.PairingCode
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -32,7 +33,18 @@ class ClientModel
         val connection = mutableConnection.asStateFlow()
         private var connectionJob: Job? = null
 
-        fun connect(address: String) {
+        fun connect(address: String) = connectTo { live.radio.connect(address) }
+
+        fun connectQr(value: String) {
+            val pair = PairingCode.parse(value)
+            if (pair == null) {
+                mutableConnection.value = ClientConnection("That is not a Telepromptor Wi-Fi code.")
+            } else {
+                connectTo { live.wifi.connect(pair) }
+            }
+        }
+
+        private fun connectTo(open: suspend () -> String?) {
             if (connectionJob?.isActive == true) return
             val session = live.session
             session.begin(Role.CLIENT)
@@ -42,7 +54,7 @@ class ClientModel
                     val retry = RetryDelay()
                     var hasConnected = false
                     while (isActive) {
-                        val peer = withTimeoutOrNull(20_000) { live.radio.connect(address) }
+                        val peer = withTimeoutOrNull(20_000) { open() }
                         var negotiated = false
                         try {
                             if (peer != null) {
@@ -69,7 +81,7 @@ class ClientModel
                                 }
                             }
                         } finally {
-                            if (peer != null && !negotiated) live.radio.close(peer)
+                            if (peer != null && !negotiated) live.closeLink(peer)
                         }
                         if (!hasConnected) {
                             mutableConnection.value = ClientConnection("Could not connect. Check the host and try again.")

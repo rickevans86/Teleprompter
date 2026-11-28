@@ -69,7 +69,7 @@ class HostService : Service() {
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, "Bluetooth host", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, "Telepromptor host", NotificationManager.IMPORTANCE_LOW),
         )
         startForeground(
             11,
@@ -77,18 +77,16 @@ class HostService : Service() {
                 .Builder(this, CHANNEL)
                 .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
                 .setContentTitle("Telepromptor host")
-                .setContentText("Bluetooth session is active")
+                .setContentText("Sharing a teleprompter session")
                 .setContentIntent(open)
                 .setOngoing(true)
                 .addAction(Notification.Action.Builder(null, "Stop hosting", stop).build())
                 .build(),
         )
         live.session.begin(Role.HOST)
-        if (live.radio.listening.value
-                .isEmpty() ||
-            intent?.action == RETRY
-        ) {
-            live.radio.listen()
+        when (intent?.action) {
+            WIFI -> live.wifi.listen()
+            RETRY -> live.radio.listen()
         }
         return START_NOT_STICKY
     }
@@ -98,6 +96,7 @@ class HostService : Service() {
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
         live.radio.stopListening()
+        live.wifi.stopListening()
         live.session.endIf(Role.HOST)
         super.onDestroy()
     }
@@ -105,6 +104,7 @@ class HostService : Service() {
     companion object {
         private const val CHANNEL = "host-session"
         private const val STOP = "dev.telepromptor.STOP_HOST"
+        const val WIFI = "dev.telepromptor.HOST_WIFI"
         const val RETRY = "dev.telepromptor.RETRY_HOST"
     }
 }

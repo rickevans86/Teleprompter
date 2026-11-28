@@ -60,6 +60,7 @@ dependencies {
     implementation(libs.lifecycle.runtime)
     implementation(libs.hilt.viewmodel.compose)
     implementation(libs.json)
+    implementation(libs.qr.scanner)
     implementation(libs.coroutines)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.compose.bom))

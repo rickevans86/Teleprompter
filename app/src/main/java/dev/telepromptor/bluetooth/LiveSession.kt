@@ -5,9 +5,12 @@ import android.os.Build
 import android.os.SystemClock
 import android.view.KeyEvent
 import dev.telepromptor.protocol.Session
+import dev.telepromptor.wifi.LAN_PEER_PREFIX
+import dev.telepromptor.wifi.LanTransport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.merge
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -16,6 +19,7 @@ class LiveSession
     @Inject
     constructor(
         val radio: RfcommTransport,
+        val wifi: LanTransport,
     ) {
         var volumeShortcut = VolumeShortcut.OFF
         var onVolumePlayback: (() -> Unit)? = null
@@ -49,10 +53,29 @@ class LiveSession
             return true
         }
 
+        private fun transportFor(peer: String): Transport = if (peer.startsWith(LAN_PEER_PREFIX)) wifi else radio
+
+        fun closeLink(peer: String) = transportFor(peer).close(peer)
+
+        private val combined =
+            object : Transport {
+                override val events = merge(radio.events, wifi.events)
+
+                override fun send(
+                    peer: String,
+                    lines: List<String>,
+                ) = transportFor(peer).send(peer, lines)
+
+                override fun close(
+                    peer: String,
+                    finalLine: String?,
+                ) = transportFor(peer).close(peer, finalLine)
+            }
+
         @SuppressLint("MissingPermission")
         val session =
             Session(
-                radio,
+                combined,
                 CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate),
                 SystemClock::elapsedRealtime,
             ) { runCatching { radio.adapter?.name }.getOrNull() ?: Build.MODEL }

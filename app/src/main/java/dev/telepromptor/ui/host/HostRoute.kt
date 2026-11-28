@@ -45,6 +45,7 @@ fun HostRoute(
 
     BackHandler {
         when (section) {
+            "bluetooth" -> section = "connect"
             "connect" -> section = "panel"
             "panel" -> section = "editor"
             else -> stopAndLeave()
@@ -61,8 +62,14 @@ fun HostRoute(
 
     when (section) {
         "connect" ->
-            BluetoothAccess(live.radio.adapter, host = true, back = { section = "panel" }) {
-                HostConnections(live, back = { section = "panel" })
+            HostConnections(
+                live,
+                back = { section = "panel" },
+                bluetooth = { section = "bluetooth" },
+            )
+        "bluetooth" ->
+            BluetoothAccess(live.radio.adapter, host = true, back = { section = "connect" }) {
+                BluetoothHost(live, back = { section = "connect" })
             }
         "panel" -> {
             LaunchedEffect(speedSpan, view.motion.state.speedPxPerSec) {
@@ -97,13 +104,12 @@ fun HostRoute(
 }
 
 @Composable
-private fun HostConnections(
+private fun BluetoothHost(
     live: LiveSession,
     back: () -> Unit,
 ) {
     val context = LocalContext.current
     val state by live.radio.listening.collectAsStateWithLifecycle()
-    val view by live.session.view.collectAsStateWithLifecycle()
     var message by remember { mutableStateOf("") }
     val discoverable =
         rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -118,7 +124,7 @@ private fun HostConnections(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         TextButton(back) { Text("Back") }
-        Text("Client connections", style = MaterialTheme.typography.headlineMedium)
+        Text("Bluetooth host", style = MaterialTheme.typography.headlineMedium)
         Text(state.ifBlank { "Hosting is off" })
         if (state.isBlank() || state.startsWith("Bluetooth listener stopped")) {
             Button(onClick = {
@@ -138,12 +144,5 @@ private fun HostConnections(
             enabled = state == "Waiting for clients",
         ) { Text("Make discoverable") }
         if (message.isNotBlank()) Text(message)
-        Text("${view.peers.size} of 3 clients connected")
-        view.peers.forEach { (id, name) ->
-            Row {
-                Text(name, Modifier.weight(1f).padding(top = 12.dp))
-                TextButton({ live.session.disconnect(id) }) { Text("Disconnect") }
-            }
-        }
     }
 }

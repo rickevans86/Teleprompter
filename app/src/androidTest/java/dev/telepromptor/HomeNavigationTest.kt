@@ -16,7 +16,10 @@ class HomeNavigationTest {
         compose.onNodeWithText("Script editor").assertIsDisplayed()
         compose.onNodeWithText("Back").performClick()
         compose.onNodeWithText("CLIENT").performClick()
+        compose.onNodeWithText("Scan Wi-Fi QR code").assertIsDisplayed()
+        compose.onNodeWithText("Use Bluetooth").performClick()
         compose.onNode(hasText("Bluetooth setup") or hasText("Connect to a host")).assertIsDisplayed()
+        compose.onNodeWithText("Back").performClick()
         compose.onNodeWithText("Back").performClick()
         compose.onNodeWithText("Telepromptor").assertIsDisplayed()
     }
