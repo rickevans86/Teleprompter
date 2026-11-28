@@ -42,8 +42,10 @@ jobs:
       - name: Compute version
         id: version
         run: |
-          echo "code=$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
-          echo "name=v$VERSION_PREFIX.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          # The manually signed v1.1.0 APK used versionCode 2.
+          code=$((GITHUB_RUN_NUMBER + 2))
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "name=v$VERSION_PREFIX.$code" >> "$GITHUB_OUTPUT"
       - name: Check signing secrets
         env:
           RELEASE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
@@ -63,6 +65,7 @@ jobs:
         env:
           RELEASE_KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
         run: |
+          umask 077
           printf '%s' "$RELEASE_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
           echo "RELEASE_KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
       - name: Build signed release APK
