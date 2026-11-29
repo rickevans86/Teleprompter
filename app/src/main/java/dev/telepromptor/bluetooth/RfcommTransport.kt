@@ -8,6 +8,7 @@ import android.bluetooth.BluetoothServerSocket
 import android.bluetooth.BluetoothSocket
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -22,6 +23,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import java.io.BufferedInputStream
 import java.io.IOException
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -112,7 +114,9 @@ class RfcommTransport
             suspendCancellableCoroutine { result ->
                 val job =
                     scope.launch {
-                        var pending: BluetoothSocket? = null
+                        val pending = AtomicReference<BluetoothSocket?>()
+                        result.invokeOnCancellation { scope.launch { runCatching { pending.getAndSet(null)?.close() } } }
+                        var attached = false
                         try {
                             val radio = adapter ?: throw IOException("Bluetooth unavailable")
                             if (!result.isActive) return@launch
@@ -129,13 +133,13 @@ class RfcommTransport
                                 result.finishConnection(LinkAttempt.Failed("Bluetooth is still scanning. Wait a moment and retry."))
                                 return@launch
                             }
-                            val socket = device.createRfcommSocketToServiceRecord(APP_UUID)
-                            pending = socket
-                            result.invokeOnCancellation { scope.launch { runCatching { socket.close() } } }
-                            if (!result.isActive) return@launch
-                            socket.connect()
+                            val socket =
+                                openRfcomm(device) { socket ->
+                                    pending.set(socket)
+                                    if (!result.isActive) throw CancellationException()
+                                }
                             val peer = synchronized(lock) { if (result.isActive) attach(socket) else null }
-                            if (peer != null) pending = null
+                            attached = peer != null
                             result.finishConnection(
                                 peer?.let { LinkAttempt.Opened(it) }
                                     ?: LinkAttempt.Failed("This Bluetooth device is already connected."),
@@ -147,11 +151,36 @@ class RfcommTransport
                                 LinkAttempt.Failed("Bluetooth link failed. On the host, go to Clients → Use Bluetooth → Start hosting."),
                             )
                         } finally {
-                            runCatching { pending?.close() }
+                            if (!attached) runCatching { pending.getAndSet(null)?.close() }
                         }
                     }
                 result.invokeOnCancellation { job.cancel() }
             }
+
+        private suspend fun openRfcomm(
+            device: BluetoothDevice,
+            track: (BluetoothSocket) -> Unit,
+        ): BluetoothSocket =
+            try {
+                connectRfcomm(device, track)
+            } catch (_: IOException) {
+                delay(450)
+                connectRfcomm(device, track)
+            }
+
+        private fun connectRfcomm(
+            device: BluetoothDevice,
+            track: (BluetoothSocket) -> Unit,
+        ): BluetoothSocket {
+            val socket = device.createRfcommSocketToServiceRecord(APP_UUID)
+            try {
+                track(socket)
+                socket.connect()
+                return socket
+            } finally {
+                if (!socket.isConnected) runCatching { socket.close() }
+            }
+        }
 
         private suspend fun stopDiscovery(radio: BluetoothAdapter): Boolean {
             radio.cancelDiscovery()

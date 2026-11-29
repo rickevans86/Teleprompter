@@ -9,7 +9,7 @@ import javax.net.ssl.SSLSocket
 
 class WifiTlsTest {
     @Test
-    fun hostKeyFromAndroidKeyStoreWorksWithPinnedTls() {
+    fun androidTlsWorksWithThePinnedWifiHost() {
         val (tls, certificate) = hostTls()
         val address = InetAddress.getByName("127.0.0.1")
         tls.serverSocketFactory.createServerSocket(0, 1, address).use { server ->

@@ -60,3 +60,9 @@
 
 - Rick’s screenshots showed failures before Wi-Fi TLS or the Bluetooth session handshake. Added a Wi-Fi route retry, host listener details, and Bluetooth discovery shutdown before opening RFCOMM.
 - Built the debug and instrumentation APKs. All 28 JVM tests, ktlint, and detekt passed. Android instrumentation and a physical two-device retest were not run because no Android device or hardware-enabled emulator was available.
+
+## 2026-11-29 · Codex · Issue #12 TLS follow-up
+
+- Rick’s Wi-Fi screenshot showed the TCP connection had succeeded and the TLS handshake failed. Replaced the Android KeyStore TLS identity with a new in-memory P-256 identity for each sharing session and kept QR pin verification.
+- Added one retry with a fresh secure RFCOMM socket after a Bluetooth I/O failure.
+- Built both APKs. All 30 JVM tests, ktlint, and detekt passed. TLS 1.2 and TLS 1.3 loopbacks also passed using desktop Conscrypt. Android instrumentation and physical two-device testing were not run.

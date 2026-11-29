@@ -54,3 +54,7 @@ For issue #12, Codex retained secure Bluetooth RFCOMM and pinned Wi-Fi TLS. Blue
 ## 2026-11-29 · Socket route retry
 
 For issue #12, the client tries the matching Android Wi-Fi network first and retries the same QR address and port on the default route after an I/O failure. Both routes use the same TLS pin and pairing token. Bluetooth waits for discovery to stop before opening the secure link. Codex implemented the change.
+
+## 2026-11-29 · Per-session TLS identity
+
+For issue #12, Codex switched Wi-Fi sharing to an in-memory P-256 key and newly signed certificate every time sharing starts. The QR fingerprint authenticates that certificate and the token still authorizes the session. This avoids relying on Android KeyStore integration with TLS. A fresh sharing session requires a fresh scan. Secure Bluetooth retries an I/O failure using a new socket.

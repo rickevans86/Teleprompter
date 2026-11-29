@@ -61,6 +61,7 @@ dependencies {
     implementation(libs.hilt.viewmodel.compose)
     implementation(libs.json)
     implementation(libs.qr.scanner)
+    implementation(libs.wifi.certificate)
     implementation(libs.coroutines)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.compose.bom))

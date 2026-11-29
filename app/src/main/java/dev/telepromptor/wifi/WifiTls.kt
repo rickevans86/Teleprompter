@@ -4,14 +4,10 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
-import android.security.keystore.KeyGenParameterSpec
-import android.security.keystore.KeyProperties
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.NetworkInterface
 import java.net.Socket
-import java.security.KeyPairGenerator
-import java.security.KeyStore
 import java.security.Principal
 import java.security.PrivateKey
 import java.security.cert.CertificateException
@@ -20,10 +16,8 @@ import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLEngine
 import javax.net.ssl.X509ExtendedKeyManager
 import javax.net.ssl.X509TrustManager
-import javax.security.auth.x500.X500Principal
 
 private const val HOST_KEY = "telepromptor-wifi-host"
-private const val ANDROID_KEY_STORE = "AndroidKeyStore"
 
 @Suppress("DEPRECATION") // Enumerate Wi-Fi even when mobile data is the default network.
 private fun wifiNetworks(manager: ConnectivityManager): List<Network> =
@@ -70,28 +64,12 @@ internal fun localWifiAddress(context: Context): Inet4Address? {
         }.firstOrNull { privateIpv4(it.hostAddress.orEmpty()) }
 }
 
-@Synchronized
 internal fun hostTls(): Pair<SSLContext, ByteArray> {
-    val store = KeyStore.getInstance(ANDROID_KEY_STORE).apply { load(null) }
-    if (!store.containsAlias(HOST_KEY)) {
-        val spec =
-            KeyGenParameterSpec
-                .Builder(HOST_KEY, KeyProperties.PURPOSE_SIGN)
-                .setAlgorithmParameterSpec(java.security.spec.ECGenParameterSpec("secp256r1"))
-                .setCertificateSubject(X500Principal("CN=Telepromptor Wi-Fi host"))
-                .setDigests(KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_SHA384, KeyProperties.DIGEST_SHA512)
-                .build()
-        KeyPairGenerator.getInstance(KeyProperties.KEY_ALGORITHM_EC, ANDROID_KEY_STORE).apply {
-            initialize(spec)
-            generateKeyPair()
-        }
-    }
-    val entry = store.getEntry(HOST_KEY, null) as KeyStore.PrivateKeyEntry
-    val host = HostKeyManager(entry.privateKey, entry.certificate as X509Certificate)
-    return SSLContext.getInstance("TLS").apply { init(arrayOf(host), null, null) } to entry.certificate.encoded
+    val (key, certificate) = createWifiIdentity()
+    val host = HostKeyManager(key, certificate)
+    return SSLContext.getInstance("TLS").apply { init(arrayOf(host), null, null) } to certificate.encoded
 }
 
-// Give Android TLS the exact KeyStore key whose certificate is encoded in the QR.
 private class HostKeyManager(
     private val key: PrivateKey,
     private val certificate: X509Certificate,
@@ -144,7 +122,7 @@ internal fun clientTls(fingerprint: String): SSLContext {
                 authType: String,
             ) {
                 val certificate = chain.firstOrNull() ?: throw CertificateException("Host certificate missing")
-                if (certificateDigest(certificate.encoded) != fingerprint) throw CertificateException("Host does not match the QR code")
+                if (certificateDigest(certificate.encoded) != fingerprint) throw HostPinMismatch()
                 certificate.checkValidity()
             }
         }
@@ -152,3 +130,5 @@ internal fun clientTls(fingerprint: String): SSLContext {
 }
 
 internal fun modernTls(protocols: Array<String>): Array<String> = protocols.filter { it == "TLSv1.2" || it == "TLSv1.3" }.toTypedArray()
+
+internal class HostPinMismatch : CertificateException("Host certificate does not match the QR code")

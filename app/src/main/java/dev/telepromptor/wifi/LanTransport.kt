@@ -33,6 +33,7 @@ import java.security.MessageDigest
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
+import javax.net.ssl.SSLException
 import javax.net.ssl.SSLServerSocket
 import javax.net.ssl.SSLSocket
 
@@ -194,6 +195,14 @@ class LanTransport
                         result.finishConnection(peer?.let { LinkAttempt.Opened(it) } ?: LinkAttempt.Failed(failure))
                     } catch (_: SecurityException) {
                         result.finishConnection(LinkAttempt.Failed("Allow local network access before using Wi-Fi pairing."))
+                    } catch (error: SSLException) {
+                        val message =
+                            if (generateSequence<Throwable>(error) { it.cause }.any { it is HostPinMismatch }) {
+                                "This code doesn’t match the sharing phone. Restart Wi-Fi sharing and scan the new code."
+                            } else {
+                                "The phone was reached, but TLS could not start. Update both devices and scan a new code."
+                            }
+                        result.finishConnection(LinkAttempt.Failed(message))
                     } catch (error: IOException) {
                         result.finishConnection(LinkAttempt.Failed(failure ?: tcpFailure(pair, error)))
                     } catch (_: GeneralSecurityException) {

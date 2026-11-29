@@ -57,7 +57,7 @@ The host foreground notification can stop hosting. The live panel can preview a 
 3. On the other phone, choose **CLIENT → Scan Wi-Fi QR code** and point its camera at the host screen. Allow camera access and, on Android 17+, local network access when prompted.
 4. Return to the host controls and tap **Play**. Bluetooth clients can also join through **Use Bluetooth**, up to three clients in total.
 
-The QR code authorizes access to the current Wi-Fi sharing session. Keep it private and tap **Stop Wi-Fi sharing** when finished. If guest Wi-Fi blocks communication between phones, try a hotspot or Bluetooth. Wi-Fi QR pairing uses a private IPv4 address, so IPv6-only networks are unsupported. Rescan if the host changes network or restarts Wi-Fi sharing.
+The QR code authorizes access to the current Wi-Fi sharing session and verifies its unique certificate. Restarting sharing creates a fresh certificate and QR code. Keep it private and tap **Stop Wi-Fi sharing** when finished. If guest Wi-Fi blocks communication between phones, try a hotspot or Bluetooth. Wi-Fi QR pairing uses a private IPv4 address, so IPv6-only networks are unsupported. Rescan if the host changes network or restarts Wi-Fi sharing.
 
 ### If a client cannot connect
 
