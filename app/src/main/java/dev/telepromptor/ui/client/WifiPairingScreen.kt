@@ -30,7 +30,7 @@ internal fun WifiPairingScreen(
                 val options =
                     ScanOptions()
                         .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
-                        .setPrompt("Scan the QR code on the Telepromptor host")
+                        .setPrompt("Scan the QR code on the Teleprompter host")
                         .setBeepEnabled(false)
                         .setOrientationLocked(false)
                 runCatching { scanner.launch(options) }

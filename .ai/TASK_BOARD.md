@@ -1,6 +1,6 @@
 # Task board
 
-Snapshot of open GitHub Issues on 2026-11-29 before pushing the interface refresh. Check the linked Issue for its current assignment and status.
+Snapshot of open GitHub Issues on 2026-11-29 before pushing the app name correction. Check the linked Issue for its current assignment and status.
 
 | Issue | Task | Responsible AI | Status at snapshot |
 | --- | --- | --- | --- |
@@ -12,4 +12,5 @@ Snapshot of open GitHub Issues on 2026-11-29 before pushing the interface refres
 | [#11](https://github.com/rickevans86/Teleprompter/issues/11) | Add optional QR pairing over local Wi-Fi | codex | review |
 | [#12](https://github.com/rickevans86/Teleprompter/issues/12) | Fix and diagnose phone-to-tablet connection failures | codex | review |
 | [#13](https://github.com/rickevans86/Teleprompter/issues/13) | Make Telepromptor Wi-Fi only and add logo and download QR | codex | review |
-| [#14](https://github.com/rickevans86/Teleprompter/issues/14) | Refresh the Android interface for phones and tablets | codex | in-progress |
+| [#14](https://github.com/rickevans86/Teleprompter/issues/14) | Refresh the Android interface for phones and tablets | codex | review |
+| [#15](https://github.com/rickevans86/Teleprompter/issues/15) | Correct the app display name to Teleprompter | codex | in-progress |

@@ -37,7 +37,7 @@ class ClientModel
         fun connectQr(value: String) {
             val pair = PairingCode.parse(value)
             if (pair == null) {
-                mutableConnection.value = ClientConnection("That is not a Telepromptor Wi-Fi code.")
+                mutableConnection.value = ClientConnection("That is not a Teleprompter Wi-Fi code.")
             } else {
                 connectTo(pair)
             }
@@ -111,6 +111,6 @@ class ClientModel
 private fun connectionFailure(attempt: LinkAttempt?): String =
     when (attempt) {
         is LinkAttempt.Failed -> attempt.message
-        is LinkAttempt.Opened -> "Link opened, but the host didn’t start a Telepromptor session. Restart hosting and retry."
+        is LinkAttempt.Opened -> "Link opened, but the host didn’t start a Teleprompter session. Restart hosting and retry."
         null -> "Connection timed out. Check the host and try again."
     }

@@ -77,3 +77,8 @@
 
 - Applied a Material 3 light and dark theme based on the app logo. Refreshed the home, editor, host preview and controls, Wi-Fi pairing, and Settings. Added layouts that stack on phones and place related cards side by side on wider screens.
 - Updated home navigation and playback UI tests for scrollable layouts. Both debug APKs assembled and all 31 JVM tests, ktlint, and detekt passed. Android UI tests and visual verification were not run because the emulator could not start within the workspace disk limit.
+
+## 2026-11-29 · Codex · Issue #15
+
+- Corrected the app name to Teleprompter in the Android launcher label, Home, Settings, Wi-Fi pairing, host notifications, and the release title. Updated documentation and UI test expectations.
+- Built the debug and Android test APKs. All 31 JVM tests, ktlint, and detekt passed. APK metadata confirms the corrected label and the existing Android application ID. Android UI tests were not run because no Android device or working emulator was available.

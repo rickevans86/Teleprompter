@@ -19,7 +19,7 @@ class HomeNavigationTest {
         compose.onNodeWithText("CLIENT").performScrollTo().performClick()
         compose.onNodeWithText("Scan Wi-Fi QR code").assertIsDisplayed()
         compose.onNodeWithText("Back").performClick()
-        compose.onNodeWithText("Telepromptor").assertIsDisplayed()
+        compose.onNodeWithText("Teleprompter").assertIsDisplayed()
     }
 
     @Test
@@ -27,8 +27,8 @@ class HomeNavigationTest {
         compose.onNodeWithText("Settings").performScrollTo().performClick()
         compose.onNodeWithText("Installed version ${BuildConfig.VERSION_NAME}").assertIsDisplayed()
         compose.onNodeWithText("Check for updates").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Latest Telepromptor APK download QR code").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("Latest Teleprompter APK download QR code").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Back").performScrollTo().performClick()
-        compose.onNodeWithText("Telepromptor").assertIsDisplayed()
+        compose.onNodeWithText("Teleprompter").assertIsDisplayed()
     }
 }

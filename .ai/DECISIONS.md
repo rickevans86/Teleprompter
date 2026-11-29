@@ -66,3 +66,7 @@ On Rick’s instruction, issue #13 removed Bluetooth and kept the existing TLS-p
 ## 2026-11-29 · Adaptive Material 3 layouts
 
 For issue #14, Codex used a shared light and dark Material 3 theme and responsive page layouts. Related cards sit side by side when they have at least 600 dp of content width. The client’s fullscreen display still takes its presentation settings from the host.
+
+## 2026-11-29 · Display name spelling
+
+For issue #15, Codex corrected the display name to Teleprompter and kept the Android application ID and stable GitHub APK URL so installed copies can update in place and previously shared download QR codes can still resolve.

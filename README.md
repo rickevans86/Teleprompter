@@ -1,4 +1,4 @@
-# Telepromptor
+# Teleprompter
 
 A native Android teleprompter. One phone controls playback and up to three Android displays follow over local Wi-Fi or a phone hotspot. Teleprompting works offline and requires no app account or remote storage.
 
@@ -19,7 +19,7 @@ Download `Telepromptor.apk` from the [latest release](https://github.com/rickeva
 
 The QR code in **Settings** opens the latest APK download on a second device. This download needs internet access.
 
-After that the app updates itself. Open **Settings → Check for updates**. Telepromptor looks up the latest GitHub release, and if it is newer than the installed build the button changes to **Update ready — tap to install**. Tapping it downloads the APK and opens the Android installer. The first time, Android asks you to allow Telepromptor to install apps. Allow it, come back to the app, and tap **Continue installing**. Updates between signed releases keep your local scripts.
+After that the app updates itself. Open **Settings → Check for updates**. Teleprompter looks up the latest GitHub release, and if it is newer than the installed build the button changes to **Update ready — tap to install**. Tapping it downloads the APK and opens the Android installer. The first time, Android asks you to allow Teleprompter to install apps. Allow it, come back to the app, and tap **Continue installing**. Updates between signed releases keep your local scripts.
 
 When the app starts it runs the same check quietly and shows an **Update available** banner on the home screen if a newer release exists. **Install** continues the flow above and **Later** dismisses the banner. The check stays silent when the phone is offline or GitHub cannot be reached, and debug builds skip the startup check. QR pairing uses only the local network. Teleprompting itself works offline.
 
@@ -53,8 +53,8 @@ The QR code authorizes access to the current Wi-Fi sharing session and verifies 
 
 ### If a client cannot connect
 
-- For Wi-Fi, keep **Show Wi-Fi QR code** active on the host and scan the current code. Compare the host’s **Wi-Fi listening at** address with the address in the tablet’s connection message. If there is no reply, turn on a hotspot on the host phone, connect the tablet to it, restart Wi-Fi sharing in Telepromptor, and scan the new code.
-- The client shows whether the failure happened while opening the link, securing the Wi-Fi connection, or starting the Telepromptor session.
+- For Wi-Fi, keep **Show Wi-Fi QR code** active on the host and scan the current code. Compare the host’s **Wi-Fi listening at** address with the address in the tablet’s connection message. If there is no reply, turn on a hotspot on the host phone, connect the tablet to it, restart Wi-Fi sharing in Teleprompter, and scan the new code.
+- The client shows whether the failure happened while opening the link, securing the Wi-Fi connection, or starting the Teleprompter session.
 
 ## Voice scrolling
 

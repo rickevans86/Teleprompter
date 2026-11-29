@@ -69,15 +69,16 @@ class HostService : Service() {
                 Intent(this, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP),
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
             )
+        val title = getString(R.string.host_notification_title)
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL, "Telepromptor host", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, title, NotificationManager.IMPORTANCE_LOW),
         )
         startForeground(
             11,
             Notification
                 .Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_telepromptor_notification)
-                .setContentTitle("Telepromptor host")
+                .setContentTitle(title)
                 .setContentText("Sharing a teleprompter session")
                 .setContentIntent(open)
                 .setOngoing(true)

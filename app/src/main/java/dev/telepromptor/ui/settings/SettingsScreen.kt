@@ -33,7 +33,7 @@ internal fun updateMessage(state: UpdateState): String? =
         UpdateState.UpToDate -> "You have the latest version."
         is UpdateState.Available -> "Version ${state.tag} is available."
         is UpdateState.NeedPermission ->
-            "Allow Telepromptor to install apps on the screen that opened, come back, then tap Continue installing."
+            "Allow Teleprompter to install apps on the screen that opened, come back, then tap Continue installing."
         is UpdateState.Installing -> "Follow the Android installer prompts."
         is UpdateState.Failed -> "Update failed: ${state.reason}"
         UpdateState.Idle, UpdateState.Checking, UpdateState.Downloading -> null
@@ -82,7 +82,7 @@ fun SettingsScreen(
                     Text("Scan to download the latest APK.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                     QrCodeImage(
                         LATEST_APK_DOWNLOAD,
-                        "Latest Telepromptor APK download QR code",
+                        "Latest Teleprompter APK download QR code",
                         Modifier.size(200.dp).align(Alignment.CenterHorizontally),
                     )
                 }
