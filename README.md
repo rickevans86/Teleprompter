@@ -56,6 +56,10 @@ The QR code authorizes access to the current Wi-Fi sharing session and verifies 
 - For Wi-Fi, keep **Show Wi-Fi QR code** active on the host and scan the current code. Compare the host’s **Wi-Fi listening at** address with the address in the tablet’s connection message. If there is no reply, turn on a hotspot on the host phone, connect the tablet to it, restart Wi-Fi sharing in Teleprompter, and scan the new code.
 - The client shows whether the failure happened while opening the link, securing the Wi-Fi connection, or starting the Teleprompter session.
 
+## Import scripts
+
+In **Host → Script editor**, tap **Import script** and choose a TXT or Markdown file. You can also send text or a supported file to Teleprompter from another app’s **Share** menu. The editor opens a new editable draft and asks before replacing the current draft. Tap **Save** to add it to your library. Markdown is imported as editable source text. The reading-time estimate uses 150 words per minute.
+
 ## Voice scrolling
 
 In the host’s live panel, tap **Start voice scrolling** and grant microphone access. The script moves at the selected speed while you speak and pauses after about half a second of quiet. Connected clients follow the same playback. Tap **Stop voice** to pause and turn off the microphone. Use **Play** or **Restart** for manual playback and its optional countdown.

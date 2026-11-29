@@ -70,3 +70,7 @@ For issue #14, Codex used a shared light and dark Material 3 theme and responsiv
 ## 2026-11-29 · Display name spelling
 
 For issue #15, Codex corrected the display name to Teleprompter and kept the Android application ID and stable GitHub APK URL so installed copies can update in place and previously shared download QR codes can still resolve.
+
+## 2026-11-29 · Local script import
+
+TXT and Markdown imports open as new editable drafts and use the existing Room save flow. The import enforces the current 2 MB UTF-8 wire limit.

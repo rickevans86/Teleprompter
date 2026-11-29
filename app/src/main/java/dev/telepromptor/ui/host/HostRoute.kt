@@ -15,6 +15,8 @@ import dev.telepromptor.service.HostService
 fun HostRoute(
     back: () -> Unit,
     model: HostModel = hiltViewModel(),
+    sharedScript: Intent? = null,
+    consumeSharedScript: () -> Unit = {},
 ) {
     val live = model.live
     val context = LocalContext.current
@@ -24,6 +26,10 @@ fun HostRoute(
     var speedSpan by remember { mutableIntStateOf(1) }
     var shortcut by rememberSaveable { mutableStateOf(VolumeShortcut.OFF) }
     val session = model.session
+
+    LaunchedEffect(sharedScript) {
+        if (sharedScript != null) section = "editor"
+    }
 
     fun stopAndLeave() {
         context.stopService(Intent(context, HostService::class.java))
@@ -74,9 +80,14 @@ fun HostRoute(
             )
         }
         else ->
-            ScriptEditor(back = ::stopAndLeave, live = {
-                model.startScript(it)
-                section = "panel"
-            })
+            ScriptEditor(
+                back = ::stopAndLeave,
+                live = {
+                    model.startScript(it)
+                    section = "panel"
+                },
+                sharedScript = sharedScript,
+                consumeSharedScript = consumeSharedScript,
+            )
     }
 }
