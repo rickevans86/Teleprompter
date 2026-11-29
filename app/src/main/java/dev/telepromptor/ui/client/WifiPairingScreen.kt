@@ -11,10 +11,9 @@ import com.journeyapps.barcodescanner.ScanOptions
 import dev.telepromptor.wifi.wifiAccess
 
 @Composable
-internal fun ClientConnectionChoices(
+internal fun WifiPairingScreen(
     connection: ClientConnection,
     back: () -> Unit,
-    bluetooth: () -> Unit,
     scan: (String) -> Unit,
 ) {
     var error by remember { mutableStateOf<String?>(null) }
@@ -45,7 +44,6 @@ internal fun ClientConnectionChoices(
         Text("Connect to a host", style = MaterialTheme.typography.headlineMedium)
         Text("Use the same Wi-Fi network or hotspot as the host, then scan its code.")
         Button(onClick = launch, enabled = !connection.connecting) { Text("Scan Wi-Fi QR code") }
-        OutlinedButton(bluetooth, enabled = !connection.connecting) { Text("Use Bluetooth") }
         connection.status?.let { Text(it) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
     }

@@ -1,4 +1,4 @@
-package dev.telepromptor.bluetooth
+package dev.telepromptor.connection
 
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.channels.Channel

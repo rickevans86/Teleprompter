@@ -11,7 +11,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import dev.telepromptor.bluetooth.VolumeShortcut
+import dev.telepromptor.connection.VolumeShortcut
 import dev.telepromptor.protocol.Playback
 import dev.telepromptor.protocol.SessionView
 import dev.telepromptor.ui.client.PromptDisplay

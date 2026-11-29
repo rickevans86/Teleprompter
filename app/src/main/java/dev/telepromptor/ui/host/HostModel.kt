@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.telepromptor.audio.microphoneActivity
-import dev.telepromptor.bluetooth.LiveSession
+import dev.telepromptor.connection.LiveSession
 import dev.telepromptor.data.SavedScript
 import dev.telepromptor.protocol.Role
 import dev.telepromptor.protocol.Script

@@ -6,7 +6,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -15,7 +14,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.telepromptor.bluetooth.BluetoothAccess
 import dev.telepromptor.protocol.SessionView
 
 @Composable
@@ -23,36 +21,18 @@ fun ClientRoute(
     back: () -> Unit,
     model: ClientModel = hiltViewModel(),
 ) {
-    val adapter = model.live.radio.adapter
     val view by model.live.session.view
         .collectAsStateWithLifecycle()
     val connection by model.connection.collectAsStateWithLifecycle()
-    var bluetooth by rememberSaveable { mutableStateOf(false) }
     val leave = {
         model.disconnect()
         back()
     }
-    val chooseAgain = {
-        model.disconnect()
-        bluetooth = false
-    }
-    BackHandler(onBack = if (bluetooth && !connection.showDisplay) chooseAgain else leave)
+    BackHandler(onBack = leave)
     if (connection.showDisplay) {
         ClientDisplay(view, connection.status, model::disconnect, leave)
-    } else if (bluetooth) {
-        BluetoothAccess(adapter, host = false, back = chooseAgain) {
-            if (adapter != null) {
-                DevicePicker(
-                    adapter,
-                    connection.status.orEmpty(),
-                    chooseAgain,
-                    model::connect,
-                    connecting = connection.connecting,
-                )
-            }
-        }
     } else {
-        ClientConnectionChoices(connection, back = leave, bluetooth = { bluetooth = true }, scan = model::connectQr)
+        WifiPairingScreen(connection, back = leave, scan = model::connectQr)
     }
 }
 

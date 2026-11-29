@@ -11,7 +11,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.*
 import dagger.hilt.android.AndroidEntryPoint
-import dev.telepromptor.bluetooth.LiveSession
+import dev.telepromptor.connection.LiveSession
 import dev.telepromptor.ui.client.ClientRoute
 import dev.telepromptor.ui.home.HomeScreen
 import dev.telepromptor.ui.host.HostRoute

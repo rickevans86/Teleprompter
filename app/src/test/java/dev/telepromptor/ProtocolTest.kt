@@ -1,8 +1,8 @@
 package dev.telepromptor
 
-import dev.telepromptor.bluetooth.LinkEvent
-import dev.telepromptor.bluetooth.MemoryTransport
-import dev.telepromptor.bluetooth.Transport
+import dev.telepromptor.connection.LinkEvent
+import dev.telepromptor.connection.MemoryTransport
+import dev.telepromptor.connection.Transport
 import dev.telepromptor.protocol.*
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableSharedFlow

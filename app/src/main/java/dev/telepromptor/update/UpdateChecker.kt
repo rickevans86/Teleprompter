@@ -12,6 +12,7 @@ import java.net.URL
 import javax.inject.Inject
 
 const val LATEST_RELEASE_PAGE = "https://github.com/rickevans86/Teleprompter/releases/latest"
+internal const val LATEST_APK_DOWNLOAD = "$LATEST_RELEASE_PAGE/download/Telepromptor.apk"
 private const val LATEST_RELEASE_API = "https://api.github.com/repos/rickevans86/Teleprompter/releases/latest"
 private const val TIMEOUT_MS = 10_000
 

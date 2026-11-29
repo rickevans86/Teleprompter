@@ -2,18 +2,18 @@
 
 **Agent** — Codex
 
-**Completed** — Replaced the host TLS identity, kept certificate pinning, and added a secure Bluetooth socket retry in response to Rick’s screenshots in [issue #12](https://github.com/rickevans86/Teleprompter/issues/12).
+**Completed** — Removed Bluetooth, added an adaptive launcher and home logo, and added a Settings QR code for the latest APK as part of [issue #13](https://github.com/rickevans86/Teleprompter/issues/13).
 
-**In progress** — Independent review and physical two-device testing.
+**In progress** — Independent review and a physical retest of the Wi-Fi-only release.
 
-**Branch/commit** — `main`. Issue #12 links the implementation commit.
+**Branch/commit** — `main`. Issue #13 links the implementation commit.
 
-**Tests** — Debug and instrumentation APK assembly, 30 JVM tests, ktlint, and detekt passed. Desktop Conscrypt passed TLS 1.2, TLS 1.3, and stale-pin checks. Android instrumentation and physical two-device testing: Not run. No Android device or hardware-enabled emulator was available.
+**Tests** — Debug and instrumentation APKs assembled. All 31 JVM tests, ktlint, and detekt passed. The generated QR decodes to the latest APK URL, which returned HTTP 200. Android instrumentation and physical retesting: Not run. No Android device or hardware-enabled emulator was available locally.
 
-**Blockers** — The report identifies the TLS failure stage, and the root cause on Rick’s devices still needs confirmation. Rick has yet to name an independent reviewer.
+**Blockers** — Rick has yet to name an independent reviewer. Rick previously confirmed that hotspot Wi-Fi worked on his devices.
 
-**Next action** — Update both devices, restart Wi-Fi sharing, and scan the fresh QR code. If Bluetooth still fails, verify the host shows **Waiting for clients** and report the tablet’s message.
+**Next action** — Verify the signed release, update both devices, then retest hotspot pairing and scan the Settings QR on the second device.
 
 **Shared records updated** — Yes
 
-**Remote synchronization** — Confirmed with main at `39c8cc2` before preparing the TLS follow-up commit.
+**Remote synchronization** — Confirmed with main at `41fe6d8` before the Wi-Fi-only commit.

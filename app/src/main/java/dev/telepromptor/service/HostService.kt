@@ -10,7 +10,8 @@ import android.os.IBinder
 import android.os.PowerManager
 import dagger.hilt.android.AndroidEntryPoint
 import dev.telepromptor.MainActivity
-import dev.telepromptor.bluetooth.LiveSession
+import dev.telepromptor.R
+import dev.telepromptor.connection.LiveSession
 import dev.telepromptor.protocol.Role
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -75,7 +76,7 @@ class HostService : Service() {
             11,
             Notification
                 .Builder(this, CHANNEL)
-                .setSmallIcon(android.R.drawable.stat_sys_data_bluetooth)
+                .setSmallIcon(R.drawable.ic_telepromptor_notification)
                 .setContentTitle("Telepromptor host")
                 .setContentText("Sharing a teleprompter session")
                 .setContentIntent(open)
@@ -84,10 +85,7 @@ class HostService : Service() {
                 .build(),
         )
         live.session.begin(Role.HOST)
-        when (intent?.action) {
-            WIFI -> live.wifi.listen()
-            RETRY -> live.radio.listen()
-        }
+        live.wifi.listen()
         return START_NOT_STICKY
     }
 
@@ -95,7 +93,6 @@ class HostService : Service() {
         scope.cancel()
         wakeLock?.let { if (it.isHeld) it.release() }
         wakeLock = null
-        live.radio.stopListening()
         live.wifi.stopListening()
         live.session.endIf(Role.HOST)
         super.onDestroy()
@@ -104,7 +101,5 @@ class HostService : Service() {
     companion object {
         private const val CHANNEL = "host-session"
         private const val STOP = "dev.telepromptor.STOP_HOST"
-        const val WIFI = "dev.telepromptor.HOST_WIFI"
-        const val RETRY = "dev.telepromptor.RETRY_HOST"
     }
 }

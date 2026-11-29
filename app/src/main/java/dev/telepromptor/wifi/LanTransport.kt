@@ -2,11 +2,11 @@ package dev.telepromptor.wifi
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
-import dev.telepromptor.bluetooth.LinkAttempt
-import dev.telepromptor.bluetooth.LinkEvent
-import dev.telepromptor.bluetooth.Transport
-import dev.telepromptor.bluetooth.finishConnection
-import dev.telepromptor.bluetooth.readWireLine
+import dev.telepromptor.connection.LinkAttempt
+import dev.telepromptor.connection.LinkEvent
+import dev.telepromptor.connection.Transport
+import dev.telepromptor.connection.finishConnection
+import dev.telepromptor.connection.readWireLine
 import dev.telepromptor.protocol.Kind
 import dev.telepromptor.protocol.Message
 import dev.telepromptor.protocol.Wire
@@ -38,7 +38,7 @@ import javax.net.ssl.SSLServerSocket
 import javax.net.ssl.SSLSocket
 
 private const val HANDSHAKE_TIMEOUT_MS = 5_000
-internal const val LAN_PEER_PREFIX = "wifi/"
+private const val LAN_PEER_PREFIX = "wifi/"
 
 data class WifiHosting(
     val code: String? = null,

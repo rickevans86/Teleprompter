@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import dev.telepromptor.BuildConfig
+import dev.telepromptor.ui.QrCodeImage
+import dev.telepromptor.update.LATEST_APK_DOWNLOAD
 import dev.telepromptor.update.LATEST_RELEASE_PAGE
 import dev.telepromptor.update.UpdateState
 
@@ -74,6 +76,9 @@ fun SettingsScreen(
                     }
             },
         ) { Text("View release notes") }
+        HorizontalDivider()
+        Text("Scan to download the latest APK", style = MaterialTheme.typography.titleMedium)
+        QrCodeImage(LATEST_APK_DOWNLOAD, "Latest Telepromptor APK download QR code", Modifier.size(216.dp))
         if (browserMissing) Text("A browser is required to open GitHub.", color = MaterialTheme.colorScheme.error)
     }
 }

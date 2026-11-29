@@ -1,8 +1,8 @@
 package dev.telepromptor.protocol
 
 import dev.telepromptor.BuildConfig
-import dev.telepromptor.bluetooth.LinkEvent
-import dev.telepromptor.bluetooth.Transport
+import dev.telepromptor.connection.LinkEvent
+import dev.telepromptor.connection.Transport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay

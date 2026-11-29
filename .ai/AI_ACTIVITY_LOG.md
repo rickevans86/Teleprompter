@@ -66,3 +66,9 @@
 - Rick’s Wi-Fi screenshot showed the TCP connection had succeeded and the TLS handshake failed. Replaced the Android KeyStore TLS identity with a new in-memory P-256 identity for each sharing session and kept QR pin verification.
 - Added one retry with a fresh secure RFCOMM socket after a Bluetooth I/O failure.
 - Built both APKs. All 30 JVM tests, ktlint, and detekt passed. TLS 1.2 and TLS 1.3 loopbacks also passed using desktop Conscrypt. Android instrumentation and physical two-device testing were not run.
+
+## 2026-11-29 · Codex · Issue #13
+
+- Rick confirmed phone-hotspot Wi-Fi worked and requested Wi-Fi-only sessions. Removed the Bluetooth implementation, screens and permissions and preserved pinned Wi-Fi pairing.
+- Created a mint-and-navy teleprompter logo for the Android launcher and home screen. Added a Settings download QR using the stable latest-APK URL.
+- Built both APKs. All 31 JVM tests, ktlint, and detekt passed. Decoded the generated download QR and confirmed the APK URL returned HTTP 200. Android instrumentation and a physical retest of this build were not run.

@@ -1,10 +1,11 @@
 package dev.telepromptor
 
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import org.junit.Rule
 import org.junit.Test
 
@@ -17,19 +18,17 @@ class HomeNavigationTest {
         compose.onNodeWithText("Back").performClick()
         compose.onNodeWithText("CLIENT").performClick()
         compose.onNodeWithText("Scan Wi-Fi QR code").assertIsDisplayed()
-        compose.onNodeWithText("Use Bluetooth").performClick()
-        compose.onNode(hasText("Bluetooth setup") or hasText("Connect to a host")).assertIsDisplayed()
-        compose.onNodeWithText("Back").performClick()
         compose.onNodeWithText("Back").performClick()
         compose.onNodeWithText("Telepromptor").assertIsDisplayed()
     }
 
     @Test
     fun settingsShowsInstalledVersionAndUpdateAction() {
-        compose.onNodeWithText("Settings").performClick()
+        compose.onNodeWithText("Settings").performScrollTo().performClick()
         compose.onNodeWithText("Installed version ${BuildConfig.VERSION_NAME}").assertIsDisplayed()
         compose.onNodeWithText("Check for updates").assertIsDisplayed()
-        compose.onNodeWithText("Back").performClick()
+        compose.onNodeWithContentDescription("Latest Telepromptor APK download QR code").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Back").performScrollTo().performClick()
         compose.onNodeWithText("Telepromptor").assertIsDisplayed()
     }
 }

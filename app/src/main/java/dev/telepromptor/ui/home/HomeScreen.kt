@@ -1,13 +1,19 @@
 package dev.telepromptor.ui.home
 
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.colorResource
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import dev.telepromptor.R
 import dev.telepromptor.update.UpdateState
 
 @Composable
@@ -29,6 +35,11 @@ fun HomeScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         UpdateBanner(update, onUpdate, dismissUpdate)
+        Image(
+            painter = painterResource(R.drawable.ic_telepromptor_foreground),
+            contentDescription = null,
+            modifier = Modifier.size(88.dp).background(colorResource(R.color.telepromptor_ink), RoundedCornerShape(22.dp)),
+        )
         Text("Telepromptor", style = MaterialTheme.typography.headlineLarge)
         Button(host, Modifier.fillMaxWidth()) { Text("HOST") }
         Text("Write a script and control playback")

@@ -1,25 +1,13 @@
 package dev.telepromptor.ui.host
 
-import android.bluetooth.BluetoothAdapter
 import android.content.Intent
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.unit.dp
-import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import dev.telepromptor.bluetooth.BluetoothAccess
-import dev.telepromptor.bluetooth.LiveSession
-import dev.telepromptor.bluetooth.VolumeShortcut
+import dev.telepromptor.connection.VolumeShortcut
 import dev.telepromptor.protocol.Role
 import dev.telepromptor.service.HostService
 
@@ -45,7 +33,6 @@ fun HostRoute(
 
     BackHandler {
         when (section) {
-            "bluetooth" -> section = "connect"
             "connect" -> section = "panel"
             "panel" -> section = "editor"
             else -> stopAndLeave()
@@ -61,16 +48,7 @@ fun HostRoute(
     }
 
     when (section) {
-        "connect" ->
-            HostConnections(
-                live,
-                back = { section = "panel" },
-                bluetooth = { section = "bluetooth" },
-            )
-        "bluetooth" ->
-            BluetoothAccess(live.radio.adapter, host = true, back = { section = "connect" }) {
-                BluetoothHost(live, back = { section = "connect" })
-            }
+        "connect" -> HostConnections(live, back = { section = "panel" })
         "panel" -> {
             LaunchedEffect(speedSpan, view.motion.state.speedPxPerSec) {
                 model.setPlaybackRate(speedSpan)
@@ -100,49 +78,5 @@ fun HostRoute(
                 model.startScript(it)
                 section = "panel"
             })
-    }
-}
-
-@Composable
-private fun BluetoothHost(
-    live: LiveSession,
-    back: () -> Unit,
-) {
-    val context = LocalContext.current
-    val state by live.radio.listening.collectAsStateWithLifecycle()
-    var message by remember { mutableStateOf("") }
-    val discoverable =
-        rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-            message = if (it.resultCode > 0) "Discoverable for ${it.resultCode} seconds" else "Discoverability was canceled"
-        }
-    Column(
-        Modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        TextButton(back) { Text("Back") }
-        Text("Bluetooth host", style = MaterialTheme.typography.headlineMedium)
-        Text(state.ifBlank { "Hosting is off" })
-        if (state.isBlank() || state.startsWith("Bluetooth listener stopped")) {
-            Button(onClick = {
-                val intent = Intent(context, HostService::class.java).setAction(HostService.RETRY)
-                runCatching { ContextCompat.startForegroundService(context, intent) }
-                    .onFailure { message = "Could not start hosting. Check Bluetooth permissions." }
-            }) { Text("Start hosting") }
-        }
-        Button(
-            onClick = {
-                val intent =
-                    Intent(BluetoothAdapter.ACTION_REQUEST_DISCOVERABLE)
-                        .putExtra(BluetoothAdapter.EXTRA_DISCOVERABLE_DURATION, 120)
-                runCatching { discoverable.launch(intent) }
-                    .onFailure { message = "Could not make this device discoverable." }
-            },
-            enabled = state == "Waiting for clients",
-        ) { Text("Make discoverable") }
-        if (message.isNotBlank()) Text(message)
     }
 }

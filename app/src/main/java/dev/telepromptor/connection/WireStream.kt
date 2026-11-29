@@ -1,4 +1,4 @@
-package dev.telepromptor.bluetooth
+package dev.telepromptor.connection
 
 import dev.telepromptor.protocol.MAX_WIRE_BYTES
 import java.io.ByteArrayOutputStream

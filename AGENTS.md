@@ -2,7 +2,7 @@
 
 ## Project details
 
-- **Purpose** — Telepromptor is an offline Android teleprompter. A host edits and plays scripts, and up to three Android display clients follow over Bluetooth Classic or local Wi-Fi.
+- **Purpose** — Telepromptor is an offline Android teleprompter. A host edits and plays scripts, and up to three Android display clients follow over local Wi-Fi or a phone hotspot.
 - **Stack** — Kotlin, Android Gradle Plugin, Jetpack Compose Material 3 and Navigation, Hilt, Room, coroutines, kotlinx.serialization, and ZXing. The app targets Android API 37 and supports API 26 and later. Use JDK 17 or later and the checked-in Gradle wrapper.
 - **Install** — Run `sdkmanager 'platforms;android-37.0' 'build-tools;36.0.0'`, then `./gradlew :app:installDebug` with an emulator or Android device connected by adb.
 - **Run** — Run `adb shell am start -n dev.telepromptor/.MainActivity` after installation, or launch the app's `app` run configuration in Android Studio.

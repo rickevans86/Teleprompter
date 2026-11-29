@@ -1,6 +1,6 @@
 package dev.telepromptor.wifi
 
-import dev.telepromptor.bluetooth.readWireLine
+import dev.telepromptor.connection.readWireLine
 import dev.telepromptor.protocol.MAX_WIRE_BYTES
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals

@@ -3,8 +3,8 @@ package dev.telepromptor.ui.client
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import dev.telepromptor.bluetooth.LinkAttempt
-import dev.telepromptor.bluetooth.LiveSession
+import dev.telepromptor.connection.LinkAttempt
+import dev.telepromptor.connection.LiveSession
 import dev.telepromptor.protocol.RetryDelay
 import dev.telepromptor.protocol.Role
 import dev.telepromptor.wifi.PairingCode
@@ -34,18 +34,16 @@ class ClientModel
         val connection = mutableConnection.asStateFlow()
         private var connectionJob: Job? = null
 
-        fun connect(address: String) = connectTo { live.radio.connect(address) }
-
         fun connectQr(value: String) {
             val pair = PairingCode.parse(value)
             if (pair == null) {
                 mutableConnection.value = ClientConnection("That is not a Telepromptor Wi-Fi code.")
             } else {
-                connectTo { live.wifi.connect(pair) }
+                connectTo(pair)
             }
         }
 
-        private fun connectTo(open: suspend () -> LinkAttempt) {
+        private fun connectTo(pair: PairingCode) {
             if (connectionJob?.isActive == true) return
             val session = live.session
             session.begin(Role.CLIENT)
@@ -55,7 +53,7 @@ class ClientModel
                     val retry = RetryDelay()
                     var hasConnected = false
                     while (isActive) {
-                        val attempt = withTimeoutOrNull(40_000) { open() }
+                        val attempt = withTimeoutOrNull(40_000) { live.wifi.connect(pair) }
                         val peer = (attempt as? LinkAttempt.Opened)?.peer
                         var negotiated = false
                         try {
@@ -84,7 +82,7 @@ class ClientModel
                                 }
                             }
                         } finally {
-                            if (peer != null && !negotiated) live.closeLink(peer)
+                            if (peer != null && !negotiated) live.wifi.close(peer)
                         }
                         if (!hasConnected) {
                             mutableConnection.value = ClientConnection(connectionFailure(attempt))

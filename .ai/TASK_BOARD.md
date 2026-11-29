@@ -1,6 +1,6 @@
 # Task board
 
-Snapshot of open GitHub Issues on 2026-11-29 before pushing the TLS follow-up. Check the linked Issue for its current assignment and status.
+Snapshot of open GitHub Issues on 2026-11-29 before pushing the Wi-Fi-only app. Check the linked Issue for its current assignment and status.
 
 | Issue | Task | Responsible AI | Status at snapshot |
 | --- | --- | --- | --- |
@@ -10,4 +10,5 @@ Snapshot of open GitHub Issues on 2026-11-29 before pushing the TLS follow-up. C
 | [#7](https://github.com/rickevans86/Teleprompter/issues/7) | Add signed release workflow for Telepromptor.apk | claude | review |
 | [#9](https://github.com/rickevans86/Teleprompter/issues/9) | Automatic signed release pipeline and in-app updater | claude | review |
 | [#11](https://github.com/rickevans86/Teleprompter/issues/11) | Add optional QR pairing over local Wi-Fi | codex | review |
-| [#12](https://github.com/rickevans86/Teleprompter/issues/12) | Fix and diagnose phone-to-tablet connection failures | codex | in-progress |
+| [#12](https://github.com/rickevans86/Teleprompter/issues/12) | Fix and diagnose phone-to-tablet connection failures | codex | review |
+| [#13](https://github.com/rickevans86/Teleprompter/issues/13) | Make Telepromptor Wi-Fi only and add logo and download QR | codex | in-progress |

@@ -4,7 +4,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import dev.telepromptor.bluetooth.VolumeShortcut
+import dev.telepromptor.connection.VolumeShortcut
 import dev.telepromptor.protocol.Script
 import dev.telepromptor.protocol.SessionView
 import dev.telepromptor.ui.home.HomeScreen
