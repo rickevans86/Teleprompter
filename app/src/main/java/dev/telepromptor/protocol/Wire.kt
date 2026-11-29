@@ -26,6 +26,7 @@ data class Playback(
     val scrollOffset: Double = 0.0,
     val hostTimestampMs: Long = 0,
     val fractionsPerSecond: Double = 0.0,
+    val textAnchor: Int? = null,
 ) {
     fun valid(): Boolean =
         speedPxPerSec in 10f..400f &&
@@ -33,7 +34,8 @@ data class Playback(
             theme in setOf("light", "dark") &&
             align in setOf("left", "center") &&
             scrollOffset in 0.0..1.0 &&
-            fractionsPerSecond in 0.0..100.0
+            fractionsPerSecond in 0.0..100.0 &&
+            (textAnchor == null || (!playing && textAnchor in 0 until MAX_SCRIPT_BYTES))
 }
 
 data class Script(

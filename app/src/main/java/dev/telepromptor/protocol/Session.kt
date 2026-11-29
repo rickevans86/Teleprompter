@@ -34,7 +34,11 @@ data class Motion(
         val expected = Motion(incoming, nowMs - oneWayMs).position(nowMs)
         val local = position(nowMs)
         val threshold = (incoming.fractionsPerSecond * 0.25).coerceIn(0.00003, DRIFT_THRESHOLD)
-        val snap = force || state.playing != incoming.playing || kotlin.math.abs(expected - local) > threshold
+        val snap =
+            force ||
+                state.playing != incoming.playing ||
+                state.textAnchor != incoming.textAnchor ||
+                kotlin.math.abs(expected - local) > threshold
         return Motion(incoming.copy(scrollOffset = if (snap) expected else local), nowMs)
     }
 }
@@ -108,7 +112,7 @@ class Session(
         mutableView.value = view.value.copy(script = value)
         stopCountdown()
         broadcast(chunks)
-        update { it.copy(playing = false, scrollOffset = 0.0, fractionsPerSecond = 0.0) }
+        update { it.copy(playing = false, scrollOffset = 0.0, fractionsPerSecond = 0.0, textAnchor = null) }
     }
 
     fun update(change: (Playback) -> Playback) {
@@ -124,7 +128,16 @@ class Session(
         if (role != Role.HOST) return
         val offset = fraction.coerceIn(0.0, 1.0)
         broadcast(listOf(Message(type = Kind.SEEK, scrollOffset = offset)))
-        update { it.copy(scrollOffset = offset) }
+        update { it.copy(scrollOffset = offset, textAnchor = null) }
+    }
+
+    fun followWord(
+        anchor: Int,
+        fraction: Double,
+    ) {
+        val text = view.value.script?.text ?: return
+        if (anchor !in text.indices || !fraction.isFinite()) return
+        update { it.copy(playing = false, scrollOffset = fraction.coerceIn(0.0, 1.0), textAnchor = anchor) }
     }
 
     fun stopCountdown() {
@@ -137,7 +150,7 @@ class Session(
         if (role != Role.HOST) return
         stopCountdown()
         if (seconds == 0) {
-            update { it.copy(playing = true, scrollOffset = if (it.scrollOffset >= 1) 0.0 else it.scrollOffset) }
+            update { it.copy(playing = true, scrollOffset = if (it.scrollOffset >= 1) 0.0 else it.scrollOffset, textAnchor = null) }
             return
         }
         mutableView.value = view.value.copy(countdownUntilMs = now() + seconds * 1000L)
@@ -146,7 +159,7 @@ class Session(
             scope.launch {
                 delay(seconds * 1000L)
                 mutableView.value = view.value.copy(countdownUntilMs = 0)
-                update { it.copy(playing = true, scrollOffset = if (it.scrollOffset >= 1) 0.0 else it.scrollOffset) }
+                update { it.copy(playing = true, scrollOffset = if (it.scrollOffset >= 1) 0.0 else it.scrollOffset, textAnchor = null) }
             }
     }
 
@@ -237,8 +250,11 @@ class Session(
         when (message.type) {
             Kind.SCRIPT ->
                 message.script?.let(assembler::accept)?.let { script ->
-                    if (current.script != script) peer.receivedState = false
-                    mutableView.value = current.copy(script = script)
+                    if (current.script != script) {
+                        peer.receivedState = false
+                        val reset = current.motion.copy(state = current.motion.state.copy(textAnchor = null))
+                        mutableView.value = current.copy(script = script, motion = reset)
+                    }
                 }
             Kind.STATE ->
                 message.state?.takeIf(Playback::valid)?.let {
@@ -251,7 +267,8 @@ class Session(
                 }
             Kind.SEEK ->
                 message.scrollOffset?.takeIf { it in 0.0..1.0 }?.let {
-                    mutableView.value = current.copy(motion = Motion(current.motion.state.copy(scrollOffset = it), now()))
+                    val state = current.motion.state.copy(scrollOffset = it, textAnchor = null)
+                    mutableView.value = current.copy(motion = Motion(state, now()))
                 }
             Kind.COUNTDOWN ->
                 message.seconds?.takeIf { it in 0..3 }?.let {

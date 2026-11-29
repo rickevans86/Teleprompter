@@ -1,6 +1,8 @@
 package dev.telepromptor.ui.client
 
 import android.os.SystemClock
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -13,6 +15,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
@@ -45,6 +48,7 @@ fun PromptDisplay(
     view: SessionView,
     modifier: Modifier = Modifier,
     onTravelMeasured: (Int) -> Unit = {},
+    onTextLayout: (TextLayoutResult) -> Unit = {},
 ) {
     val playback = view.motion.state
     val frame = rememberFrameTime(playback.playing || view.countdownUntilMs != 0L, view.motion)
@@ -54,6 +58,15 @@ fun PromptDisplay(
     val reportTravel by rememberUpdatedState(onTravelMeasured)
     var travel by remember { mutableIntStateOf(1) }
     LaunchedEffect(travel) { reportTravel(travel) }
+    var textLayout by remember(text) { mutableStateOf<TextLayoutResult?>(null) }
+    val anchor = playback.textAnchor
+    val anchoredPosition = anchor?.let { textLayout?.fractionAt(it) }
+    val animatedPosition =
+        animateFloatAsState(
+            targetValue = (anchoredPosition ?: playback.scrollOffset).toFloat(),
+            animationSpec = tween(160),
+            label = "Matched word position",
+        )
     Box(modifier.background(background).clipToBounds()) {
         if (text == null) {
             Text("Waiting for the host’s script", Modifier.align(Alignment.Center), color = foreground)
@@ -67,6 +80,10 @@ fun PromptDisplay(
                         fontSize = playback.fontSizeSp.sp,
                         lineHeight = (playback.fontSizeSp * 1.25f).sp,
                         textAlign = if (playback.align == "left") TextAlign.Left else TextAlign.Center,
+                        onTextLayout = {
+                            textLayout = it
+                            onTextLayout(it)
+                        },
                     )
                 },
                 modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = if (playback.mirror) -1f else 1f },
@@ -77,7 +94,8 @@ fun PromptDisplay(
                 val distance = child.height.coerceAtLeast(1)
                 travel = distance
                 layout(width, height) {
-                    val offset = view.motion.position(frame.value)
+                    val offset =
+                        if (anchor == null) view.motion.position(frame.value) else animatedPosition.value.toDouble()
                     child.place(0, (height * 0.30 - offset * distance).roundToInt())
                 }
             }
@@ -101,4 +119,9 @@ fun PromptDisplay(
             }
         }
     }
+}
+
+internal fun TextLayoutResult.fractionAt(anchor: Int): Double? {
+    if (anchor !in layoutInput.text.indices || size.height <= 0) return null
+    return (getLineTop(getLineForOffset(anchor)) / size.height.toDouble()).coerceIn(0.0, 1.0)
 }

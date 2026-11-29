@@ -87,3 +87,8 @@
 
 - Added local TXT and Markdown import from Files and Android Share, draft replacement confirmation, and a word count and reading-time estimate.
 - Debug and Android test APKs built. All 34 JVM tests and detekt passed. Android UI tests: Not run because no Android device or working emulator was available.
+
+## 2026-11-29 · Codex · Issue #17
+
+- Added an optional English Follow words mode driven by Android’s on-device speech recognizer. Clients render the same script offset at their own line wrapping.
+- Both debug APKs assembled. All 38 JVM tests, ktlint, and detekt passed. Android UI and live on-device speech tests: Not run because no compatible phone or working emulator was available. The import commit’s CI UI job stopped at the runner’s /dev/kvm check.

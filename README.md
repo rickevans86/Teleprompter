@@ -66,6 +66,12 @@ In the host’s live panel, tap **Start voice scrolling** and grant microphone a
 
 Voice scrolling listens only while the host’s live panel is in the foreground. It stops when you leave the panel or lock the phone. The microphone audio is processed on the host and is never saved or sent to clients. The detector reacts to sound level and sustained background noise can trigger it. It works best close to the host microphone in a quiet room.
 
+### Follow words
+
+On a supported Android 12 or newer host, tap **Follow words** in the live panel. This mode uses Android’s on-device English (US) recognizer. It waits for a matching phrase, follows confidently matched repeats or skips, and ignores bracketed stage directions. Each updated client puts the matched word’s line at its own reading guide. Older clients use the host’s approximate scroll position.
+
+On-device recognition and the English model depend on the phone’s speech service. If the feature is unavailable, use **Start voice scrolling** or **Play**. Recognition runs on the host while the live panel is visible. Neither microphone audio nor transcripts are sent to clients. Tap **Stop voice** or drag the position slider to leave Follow words mode.
+
 ## Android permissions
 
 - **Camera** is requested when scanning a pairing QR code. **Local network** access on Android 17+ is requested when choosing Wi-Fi pairing.

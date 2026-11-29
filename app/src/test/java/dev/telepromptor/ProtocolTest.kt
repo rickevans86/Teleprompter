@@ -70,6 +70,45 @@ class ProtocolTest {
 
     @OptIn(ExperimentalCoroutinesApi::class)
     @Test
+    fun wordAnchorSurvivesReconnectAndClearsOnManualPlayback() =
+        runTest {
+            val a = MemoryTransport("a")
+            val b = MemoryTransport("b")
+            val host = Session(a, backgroundScope, { testScheduler.currentTime }, { "Host" })
+            val client = Session(b, backgroundScope, { testScheduler.currentTime }, { "Client" })
+            host.begin(Role.HOST)
+            client.begin(Role.CLIENT)
+            host.script(Script("one", "Title", "One important word"))
+            a.connect(b)
+            runCurrent()
+
+            host.followWord(14, 0.45)
+            runCurrent()
+            assertEquals(14, client.view.value.motion.state.textAnchor)
+            assertEquals(0.45, client.view.value.motion.state.scrollOffset, 0.001)
+            a.close("b")
+            runCurrent()
+            a.connect(b)
+            runCurrent()
+            assertEquals(14, client.view.value.motion.state.textAnchor)
+
+            host.play(0)
+            runCurrent()
+            assertTrue(client.view.value.motion.state.playing)
+            assertNull(client.view.value.motion.state.textAnchor)
+
+            host.followWord(4, 0.2)
+            runCurrent()
+            assertFalse(client.view.value.motion.state.playing)
+            assertEquals(4, client.view.value.motion.state.textAnchor)
+            host.seek(0.7)
+            runCurrent()
+            assertNull(client.view.value.motion.state.textAnchor)
+            assertEquals(0.7, client.view.value.motion.state.scrollOffset, 0.001)
+        }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    @Test
     fun hostOnlyAcceptsThreePeers() =
         runTest {
             val radio = MemoryTransport("host")

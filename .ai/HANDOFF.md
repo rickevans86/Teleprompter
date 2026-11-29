@@ -2,18 +2,18 @@
 
 **Agent** — Codex
 
-**Completed** — Added local TXT and Markdown import from Files and Android Share, draft replacement confirmation, and a word count and reading-time estimate.
+**Completed** — Added an optional English Follow words mode driven by Android’s on-device speech recognizer. Clients render the same script offset at their own line wrapping.
 
-**In progress** — Independent review. Implement speech-following for issue #17.
+**In progress** — Independent review. Test matching, pause and repeat behavior, and alignment with a phone and tablet using the signed release.
 
-**Branch/commit** — `main`. See [issue #16](https://github.com/rickevans86/Teleprompter/issues/16) for the implementation commit.
+**Branch/commit** — `main`. See [issue #17](https://github.com/rickevans86/Teleprompter/issues/17) for the implementation commit.
 
-**Tests** — Debug and Android test APKs built. All 34 JVM tests and detekt passed. Android UI tests: Not run because no Android device or working emulator was available.
+**Tests** — Both debug APKs assembled. All 38 JVM tests, ktlint, and detekt passed. Android UI and live on-device speech tests: Not run because no compatible phone or working emulator was available. The import commit’s CI UI job stopped at the runner’s /dev/kvm check.
 
 **Blockers** — Rick has yet to name an independent reviewer.
 
-**Next action** — Implement speech-following for issue #17.
+**Next action** — Test matching, pause and repeat behavior, and alignment with a phone and tablet using the signed release.
 
 **Shared records updated** — Yes
 
-**Remote synchronization** — Confirmed with main at `e34cc88` before committing.
+**Remote synchronization** — Confirmed with main at `c577d0d` before committing.
