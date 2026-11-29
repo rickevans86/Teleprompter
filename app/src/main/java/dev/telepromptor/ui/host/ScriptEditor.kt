@@ -1,8 +1,6 @@
 package dev.telepromptor.ui.host
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
@@ -11,8 +9,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.telepromptor.data.SavedScript
 import dev.telepromptor.protocol.MAX_SCRIPT_BYTES
+import dev.telepromptor.ui.AppPage
+import dev.telepromptor.ui.PageCard
+import dev.telepromptor.ui.PageHeading
 import java.util.UUID
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ScriptEditor(
     back: () -> Unit,
@@ -26,44 +28,37 @@ fun ScriptEditor(
         model.title.length <= 200 &&
             model.body.isNotBlank() &&
             remember(model.body) { model.body.encodeToByteArray().size <= MAX_SCRIPT_BYTES }
-    Column(
-        Modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        TextButton(back) { Text("Back") }
-        Text("Script editor", style = MaterialTheme.typography.headlineMedium)
-        OutlinedTextField(model.title, { model.title = it }, Modifier.fillMaxWidth(), label = { Text("Title") }, singleLine = true)
-        OutlinedTextField(model.body, { model.body = it }, Modifier.fillMaxWidth(), label = { Text("Script") }, minLines = 7)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = {
-                model.save(draft)
-            }, enabled = valid) { Text("Save") }
-            OutlinedButton(onClick = {
-                model.id = UUID.randomUUID().toString()
-                model.title = ""
-                model.body = ""
-                model.status = ""
-            }) { Text("New") }
-            if (live != null) Button({ live(draft) }, enabled = valid) { Text("Go live") }
-        }
-        if (model.title.length > 200) Text("Use 200 characters or fewer for the title.")
-        if (model.body.isNotBlank() && !valid && model.title.length <= 200) Text("Script exceeds the 2 MB limit.")
-        if (model.status.isNotBlank()) Text(model.status)
-        Text("Saved scripts", style = MaterialTheme.typography.titleLarge)
-        if (saved.isEmpty()) Text("No saved scripts")
-        saved.forEach { script ->
-            Row {
-                TextButton(onClick = {
-                    model.id = script.id
-                    model.title = script.title
-                    model.body = script.text
+    AppPage {
+        PageHeading("Script editor", back)
+        PageCard("Current script") {
+            OutlinedTextField(model.title, { model.title = it }, Modifier.fillMaxWidth(), label = { Text("Title") }, singleLine = true)
+            OutlinedTextField(model.body, { model.body = it }, Modifier.fillMaxWidth(), label = { Text("Script") }, minLines = 7)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilledTonalButton(onClick = { model.save(draft) }, enabled = valid) { Text("Save") }
+                OutlinedButton(onClick = {
+                    model.id = UUID.randomUUID().toString()
+                    model.title = ""
+                    model.body = ""
                     model.status = ""
-                }, modifier = Modifier.weight(1f)) { Text(script.title) }
-                TextButton({ pendingDelete = script }) { Text("Delete") }
+                }) { Text("New") }
+                if (live != null) Button({ live(draft) }, enabled = valid) { Text("Go live") }
+            }
+            if (model.title.length > 200) Text("Use 200 characters or fewer for the title.")
+            if (model.body.isNotBlank() && !valid && model.title.length <= 200) Text("Script exceeds the 2 MB limit.")
+            if (model.status.isNotBlank()) Text(model.status)
+        }
+        PageCard("Saved scripts") {
+            if (saved.isEmpty()) Text("No saved scripts")
+            saved.forEach { script ->
+                Row {
+                    TextButton(onClick = {
+                        model.id = script.id
+                        model.title = script.title
+                        model.body = script.text
+                        model.status = ""
+                    }, modifier = Modifier.weight(1f)) { Text(script.title) }
+                    TextButton({ pendingDelete = script }) { Text("Delete") }
+                }
             }
         }
     }

@@ -20,8 +20,8 @@ class ModeAndControlsTest {
     @Test fun homeInvokesBothModeSelections() {
         val selections = mutableListOf<String>()
         compose.setContent { MaterialTheme { HomeScreen({ selections += "host" }, { selections += "client" }, {}) } }
-        compose.onNodeWithText("HOST").performClick()
-        compose.onNodeWithText("CLIENT").performClick()
+        compose.onNodeWithText("HOST").performScrollTo().performClick()
+        compose.onNodeWithText("CLIENT").performScrollTo().performClick()
         compose.runOnIdle { assertEquals(listOf("host", "client"), selections) }
     }
 
@@ -50,8 +50,8 @@ class ModeAndControlsTest {
                 )
             }
         }
-        compose.onNodeWithText("Play").performClick()
-        compose.onNodeWithText("Restart").performClick()
+        compose.onNodeWithText("Play").performScrollTo().performClick()
+        compose.onNodeWithText("Restart").performScrollTo().performClick()
         compose.onNodeWithText("+").performScrollTo().performClick()
         compose.onNodeWithText("Scroll speed · 95 px/s").assertExists()
         compose.runOnIdle {

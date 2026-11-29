@@ -62,3 +62,7 @@ For issue #12, Codex switched Wi-Fi sharing to an in-memory P-256 key and newly 
 ## 2026-11-29 · Wi-Fi-only playback and release sharing
 
 On Rick’s instruction, issue #13 removed Bluetooth and kept the existing TLS-pinned QR pairing for Wi-Fi and phone hotspots. Settings has a separate QR code for GitHub’s stable latest-APK download URL. It is generated locally, while downloading the APK needs internet access. Codex implemented the change.
+
+## 2026-11-29 · Adaptive Material 3 layouts
+
+For issue #14, Codex used a shared light and dark Material 3 theme and responsive page layouts. Related cards sit side by side when they have at least 600 dp of content width. The client’s fullscreen display still takes its presentation settings from the host.

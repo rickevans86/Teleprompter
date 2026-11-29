@@ -3,17 +3,17 @@ package dev.telepromptor.ui.home
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.telepromptor.R
+import dev.telepromptor.ui.AdaptiveColumns
+import dev.telepromptor.ui.AppPage
 import dev.telepromptor.update.UpdateState
 
 @Composable
@@ -25,27 +25,58 @@ fun HomeScreen(
     onUpdate: () -> Unit = {},
     dismissUpdate: () -> Unit = {},
 ) {
-    Column(
-        Modifier
-            .fillMaxSize()
-            .safeDrawingPadding()
-            .verticalScroll(rememberScrollState())
-            .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    AppPage(maxWidth = 792.dp) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            TextButton(settings) { Text("Settings") }
+        }
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            shape = MaterialTheme.shapes.large,
+        ) {
+            Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Image(
+                    painterResource(R.drawable.ic_telepromptor_foreground),
+                    contentDescription = null,
+                    modifier = Modifier.size(72.dp).background(colorResource(R.color.telepromptor_ink), RoundedCornerShape(20.dp)),
+                )
+                Text("Telepromptor", style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)
+            }
+        }
         UpdateBanner(update, onUpdate, dismissUpdate)
-        Image(
-            painter = painterResource(R.drawable.ic_telepromptor_foreground),
-            contentDescription = null,
-            modifier = Modifier.size(88.dp).background(colorResource(R.color.telepromptor_ink), RoundedCornerShape(22.dp)),
+        AdaptiveColumns(
+            first = {
+                RoleCard("HOST", "Write a script and control playback", true, host)
+            },
+            second = {
+                RoleCard("CLIENT", "Scan a Wi-Fi QR code to display a script", false, client)
+            },
         )
-        Text("Telepromptor", style = MaterialTheme.typography.headlineLarge)
-        Button(host, Modifier.fillMaxWidth()) { Text("HOST") }
-        Text("Write a script and control playback")
-        OutlinedButton(client, Modifier.fillMaxWidth()) { Text("CLIENT") }
-        Text("Connect to a host and display the script")
-        TextButton(settings) { Text("Settings") }
+    }
+}
+
+@Composable
+private fun RoleCard(
+    title: String,
+    detail: String,
+    primary: Boolean,
+    action: () -> Unit,
+) {
+    val color = MaterialTheme.colorScheme
+    Card(
+        onClick = action,
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors =
+            CardDefaults.cardColors(
+                containerColor = if (primary) color.primaryContainer else color.secondaryContainer,
+                contentColor = if (primary) color.onPrimaryContainer else color.onSecondaryContainer,
+            ),
+    ) {
+        Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(detail, style = MaterialTheme.typography.bodyMedium)
+        }
     }
 }
 

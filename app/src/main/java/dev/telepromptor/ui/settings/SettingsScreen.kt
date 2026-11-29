@@ -2,14 +2,17 @@ package dev.telepromptor.ui.settings
 
 import android.content.ActivityNotFoundException
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import dev.telepromptor.BuildConfig
+import dev.telepromptor.ui.AdaptiveColumns
+import dev.telepromptor.ui.AppPage
+import dev.telepromptor.ui.PageCard
+import dev.telepromptor.ui.PageHeading
 import dev.telepromptor.ui.QrCodeImage
 import dev.telepromptor.update.LATEST_APK_DOWNLOAD
 import dev.telepromptor.update.LATEST_RELEASE_PAGE
@@ -46,39 +49,44 @@ fun SettingsScreen(
     var browserMissing by remember { mutableStateOf(false) }
     val busy = update == UpdateState.Checking || update == UpdateState.Downloading
 
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .safeDrawingPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        TextButton(back) { Text("Back") }
-        Text("Settings", style = MaterialTheme.typography.headlineMedium)
-        Text("Installed version ${BuildConfig.VERSION_NAME}")
-        Text("Telepromptor checks GitHub for a newer release, downloads it and opens the Android installer.")
-        Button(onClick = onUpdate, enabled = !busy) { Text(updateButtonLabel(update)) }
-        updateMessage(update)?.let {
-            Text(it, color = if (update is UpdateState.Failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
-        }
-        TextButton(
-            onClick = {
-                browserMissing =
-                    try {
-                        browser.openUri(LATEST_RELEASE_PAGE)
-                        false
-                    } catch (_: ActivityNotFoundException) {
-                        true
-                    } catch (_: IllegalArgumentException) {
-                        true
+    AppPage(maxWidth = 792.dp) {
+        PageHeading("Settings", back)
+        AdaptiveColumns(
+            first = {
+                PageCard("App updates") {
+                    Text("Installed version ${BuildConfig.VERSION_NAME}", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Button(onClick = onUpdate, enabled = !busy) { Text(updateButtonLabel(update)) }
+                    updateMessage(update)?.let {
+                        val colors = MaterialTheme.colorScheme
+                        val color = if (update is UpdateState.Failed) colors.error else colors.onSurface
+                        Text(it, color = color)
                     }
+                    TextButton(
+                        onClick = {
+                            browserMissing =
+                                try {
+                                    browser.openUri(LATEST_RELEASE_PAGE)
+                                    false
+                                } catch (_: ActivityNotFoundException) {
+                                    true
+                                } catch (_: IllegalArgumentException) {
+                                    true
+                                }
+                        },
+                    ) { Text("View release notes") }
+                    if (browserMissing) Text("A browser is required to open GitHub.", color = MaterialTheme.colorScheme.error)
+                }
             },
-        ) { Text("View release notes") }
-        HorizontalDivider()
-        Text("Scan to download the latest APK", style = MaterialTheme.typography.titleMedium)
-        QrCodeImage(LATEST_APK_DOWNLOAD, "Latest Telepromptor APK download QR code", Modifier.size(216.dp))
-        if (browserMissing) Text("A browser is required to open GitHub.", color = MaterialTheme.colorScheme.error)
+            second = {
+                PageCard("Download on another device") {
+                    Text("Scan to download the latest APK.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    QrCodeImage(
+                        LATEST_APK_DOWNLOAD,
+                        "Latest Telepromptor APK download QR code",
+                        Modifier.size(200.dp).align(Alignment.CenterHorizontally),
+                    )
+                }
+            },
+        )
     }
 }

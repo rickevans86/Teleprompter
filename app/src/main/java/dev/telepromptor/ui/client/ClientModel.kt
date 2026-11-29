@@ -19,7 +19,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 data class ClientConnection(
-    val status: String? = "Select the phone running HOST mode.",
+    val status: String? = null,
     val showDisplay: Boolean = false,
     val connecting: Boolean = false,
 )

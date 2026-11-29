@@ -3,10 +3,13 @@ package dev.telepromptor
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.*
+import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.*
@@ -16,6 +19,7 @@ import dev.telepromptor.ui.client.ClientRoute
 import dev.telepromptor.ui.home.HomeScreen
 import dev.telepromptor.ui.host.HostRoute
 import dev.telepromptor.ui.settings.SettingsScreen
+import dev.telepromptor.ui.theme.TelepromptorTheme
 import dev.telepromptor.ui.update.UpdateModel
 import dev.telepromptor.update.UpdateState
 import javax.inject.Inject
@@ -31,9 +35,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
-            MaterialTheme(colorScheme = if (isSystemInDarkTheme()) darkColorScheme() else lightColorScheme()) {
-                Surface { TelepromptorNavigation() }
+            TelepromptorTheme {
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) { TelepromptorNavigation() }
             }
         }
     }

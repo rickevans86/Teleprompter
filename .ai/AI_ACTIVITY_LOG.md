@@ -72,3 +72,8 @@
 - Rick confirmed phone-hotspot Wi-Fi worked and requested Wi-Fi-only sessions. Removed the Bluetooth implementation, screens and permissions and preserved pinned Wi-Fi pairing.
 - Created a mint-and-navy teleprompter logo for the Android launcher and home screen. Added a Settings download QR using the stable latest-APK URL.
 - Built both APKs. All 31 JVM tests, ktlint, and detekt passed. Decoded the generated download QR and confirmed the APK URL returned HTTP 200. Android instrumentation and a physical retest of this build were not run.
+
+## 2026-11-29 · Codex · Issue #14
+
+- Applied a Material 3 light and dark theme based on the app logo. Refreshed the home, editor, host preview and controls, Wi-Fi pairing, and Settings. Added layouts that stack on phones and place related cards side by side on wider screens.
+- Updated home navigation and playback UI tests for scrollable layouts. Both debug APKs assembled and all 31 JVM tests, ktlint, and detekt passed. Android UI tests and visual verification were not run because the emulator could not start within the workspace disk limit.

@@ -1,13 +1,15 @@
 package dev.telepromptor.ui.client
 
 import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
+import dev.telepromptor.ui.AppPage
+import dev.telepromptor.ui.PageCard
+import dev.telepromptor.ui.PageHeading
 import dev.telepromptor.wifi.wifiAccess
 
 @Composable
@@ -36,15 +38,18 @@ internal fun WifiPairingScreen(
             },
             onDenied = { error = "Allow local network access in Android Settings to connect over Wi-Fi." },
         )
-    Column(
-        Modifier.fillMaxSize().safeDrawingPadding().padding(20.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        TextButton(back) { Text("Back") }
-        Text("Connect to a host", style = MaterialTheme.typography.headlineMedium)
-        Text("Use the same Wi-Fi network or hotspot as the host, then scan its code.")
-        Button(onClick = launch, enabled = !connection.connecting) { Text("Scan Wi-Fi QR code") }
-        connection.status?.let { Text(it) }
-        error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    AppPage {
+        PageHeading("Connect to a host", back)
+        PageCard("Wi-Fi pairing") {
+            Text(
+                "Join the same Wi-Fi network or hotspot, then scan the code on the host.",
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(onClick = launch, modifier = Modifier.fillMaxWidth(), enabled = !connection.connecting) {
+                Text("Scan Wi-Fi QR code")
+            }
+            connection.status?.let { Text(it) }
+            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        }
     }
 }

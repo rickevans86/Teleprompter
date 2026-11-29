@@ -2,18 +2,18 @@
 
 **Agent** — Codex
 
-**Completed** — Removed Bluetooth, added an adaptive launcher and home logo, and added a Settings QR code for the latest APK as part of [issue #13](https://github.com/rickevans86/Teleprompter/issues/13).
+**Completed** — Refreshed the Android interface for phones and tablets in [issue #14](https://github.com/rickevans86/Teleprompter/issues/14). Reused the existing logo and grouped playback, display, pairing, and update actions into cards.
 
-**In progress** — Independent review and a physical retest of the Wi-Fi-only release.
+**In progress** — Independent review and visual verification on Android.
 
-**Branch/commit** — `main`. Issue #13 links the implementation commit.
+**Branch/commit** — `main`. See issue #14 for the implementation commit.
 
-**Tests** — Debug and instrumentation APKs assembled. All 31 JVM tests, ktlint, and detekt passed. The generated QR decodes to the latest APK URL, which returned HTTP 200. Android instrumentation and physical retesting: Not run. No Android device or hardware-enabled emulator was available locally.
+**Tests** — Debug app and instrumentation APKs assembled. All 31 JVM tests, ktlint, and detekt passed. Android UI tests and visual verification: Not run. The emulator could not start within the workspace disk limit.
 
-**Blockers** — Rick has yet to name an independent reviewer. Rick previously confirmed that hotspot Wi-Fi worked on his devices.
+**Blockers** — Rick has yet to name an independent reviewer.
 
-**Next action** — Verify the signed release, update both devices, then retest hotspot pairing and scan the Settings QR on the second device.
+**Next action** — Verify the new Home, live controls and Settings on a phone and tablet using the signed release.
 
 **Shared records updated** — Yes
 
-**Remote synchronization** — Confirmed with main at `41fe6d8` before the Wi-Fi-only commit.
+**Remote synchronization** — Confirmed with main at `f3abc54` before the interface refresh commit.
