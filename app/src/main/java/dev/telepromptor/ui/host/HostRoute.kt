@@ -5,13 +5,11 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.telepromptor.connection.VolumeShortcut
 import dev.telepromptor.protocol.Role
 import dev.telepromptor.service.HostService
-import dev.telepromptor.ui.client.fractionAt
 
 @Composable
 fun HostRoute(
@@ -25,7 +23,7 @@ fun HostRoute(
     val view by live.session.view.collectAsStateWithLifecycle()
     var section by rememberSaveable { mutableStateOf("editor") }
     var useCountdown by rememberSaveable { mutableStateOf(false) }
-    var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    var readingPosition by remember { mutableStateOf<((String, Int) -> Double?)?>(null) }
     var speedSpan by remember { mutableIntStateOf(1) }
     var shortcut by rememberSaveable { mutableStateOf(VolumeShortcut.OFF) }
     val session = model.session
@@ -77,10 +75,10 @@ fun HostRoute(
                 onTravel = { speedSpan = it },
                 voiceControls = {
                     VoiceControls(model, enabled = view.script != null) { script, anchor ->
-                        textLayout?.takeIf { it.layoutInput.text.text == script }?.fractionAt(anchor)
+                        readingPosition?.invoke(script, anchor)
                     }
                 },
-                onTextLayout = { textLayout = it },
+                onReadingPosition = { readingPosition = it },
                 voiceActive =
                     model.voiceStatus
                         .collectAsStateWithLifecycle()

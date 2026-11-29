@@ -80,6 +80,8 @@ On-device recognition and the English model depend on the phone’s speech servi
 
 ## Playback behavior and limitations
 
+The host preview and client reading display skip blank and whitespace-only lines. The editor and saved scripts keep the original line breaks. Use the same app version on the host and clients so their playback spacing matches.
+
 Positions are fractions of measured text height. The host derives the fractional playback rate from its preview, so devices stay close in overall progress even though line wrapping, speed in physical pixels, and the visible line can differ. An intentional seek or a fresh connection resynchronizes immediately. During playback, small drift is ignored.
 
 A disconnected client continues its last playback state until reconnection or until it reaches the end. Client reconnection lasts while the client screen is active. The host service survives the screen turning off, but a force-stop or process termination ends the session. Room preserves explicitly saved scripts; the live session and unsaved drafts are in memory. Scripts are limited to 2 MB of UTF-8, and titles to 200 characters.

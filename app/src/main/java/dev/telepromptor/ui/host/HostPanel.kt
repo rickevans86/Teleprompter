@@ -9,7 +9,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.telepromptor.connection.VolumeShortcut
@@ -39,7 +38,7 @@ fun HostPanel(
     onTravel: (Int) -> Unit,
     voiceControls: @Composable () -> Unit = {},
     voiceActive: Boolean = false,
-    onTextLayout: (TextLayoutResult) -> Unit = {},
+    onReadingPosition: ((String, Int) -> Double?) -> Unit = {},
 ) {
     val state = view.motion.state
     val enabled = view.script != null
@@ -61,7 +60,7 @@ fun HostPanel(
                         view,
                         Modifier.fillMaxWidth().height(204.dp).clip(MaterialTheme.shapes.medium),
                         onTravel,
-                        onTextLayout,
+                        onReadingPosition,
                     )
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Button(playPause, enabled = enabled) {

@@ -92,3 +92,8 @@
 
 - Added an optional English Follow words mode driven by Android’s on-device speech recognizer. Clients render the same script offset at their own line wrapping.
 - Both debug APKs assembled. All 38 JVM tests, ktlint, and detekt passed. Android UI and live on-device speech tests: Not run because no compatible phone or working emulator was available. The import commit’s CI UI job stopped at the runner’s /dev/kvm check.
+
+## 2026-11-29 · Codex · Issue #18
+
+- The host preview and clients skip empty and whitespace-only lines during playback. Original scripts keep their formatting, and Follow words maps source offsets to the displayed text.
+- Both debug APKs assembled. All 41 JVM tests, ktlint, and detekt passed. Android UI and live speech: Not run because no compatible phone or working emulator was available.

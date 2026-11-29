@@ -48,19 +48,22 @@ fun PromptDisplay(
     view: SessionView,
     modifier: Modifier = Modifier,
     onTravelMeasured: (Int) -> Unit = {},
-    onTextLayout: (TextLayoutResult) -> Unit = {},
+    onReadingPosition: ((String, Int) -> Double?) -> Unit = {},
 ) {
     val playback = view.motion.state
     val frame = rememberFrameTime(playback.playing || view.countdownUntilMs != 0L, view.motion)
     val foreground = if (playback.theme == "dark") Color.White else Color.Black
     val background = if (playback.theme == "dark") Color(0xff101114) else Color(0xfffaf8f1)
-    val text = view.script?.text
+    val source = view.script?.text
+    val reading = remember(source) { source?.let(::ReadingText) }
     val reportTravel by rememberUpdatedState(onTravelMeasured)
     var travel by remember { mutableIntStateOf(1) }
     LaunchedEffect(travel) { reportTravel(travel) }
-    var textLayout by remember(text) { mutableStateOf<TextLayoutResult?>(null) }
+    var textLayout by remember { mutableStateOf<TextLayoutResult?>(null) }
+    val layout = textLayout?.takeIf { it.layoutInput.text.text == reading?.text }
+    ReportReadingPosition(reading, layout, onReadingPosition)
     val anchor = playback.textAnchor
-    val anchoredPosition = anchor?.let { textLayout?.fractionAt(it) }
+    val anchoredPosition = anchor?.let { reading?.displayOffset(it) }?.let { layout?.fractionAt(it) }
     val animatedPosition =
         animateFloatAsState(
             targetValue = (anchoredPosition ?: playback.scrollOffset).toFloat(),
@@ -68,22 +71,19 @@ fun PromptDisplay(
             label = "Matched word position",
         )
     Box(modifier.background(background).clipToBounds()) {
-        if (text == null) {
+        if (reading == null) {
             Text("Waiting for the host’s script", Modifier.align(Alignment.Center), color = foreground)
         } else {
             Layout(
                 content = {
                     Text(
-                        text,
+                        reading.text,
                         modifier = Modifier.padding(horizontal = 16.dp),
                         color = foreground,
                         fontSize = playback.fontSizeSp.sp,
                         lineHeight = (playback.fontSizeSp * 1.25f).sp,
                         textAlign = if (playback.align == "left") TextAlign.Left else TextAlign.Center,
-                        onTextLayout = {
-                            textLayout = it
-                            onTextLayout(it)
-                        },
+                        onTextLayout = { textLayout = it },
                     )
                 },
                 modifier = Modifier.fillMaxSize().graphicsLayer { scaleX = if (playback.mirror) -1f else 1f },
@@ -121,7 +121,23 @@ fun PromptDisplay(
     }
 }
 
-internal fun TextLayoutResult.fractionAt(anchor: Int): Double? {
+@Composable
+private fun ReportReadingPosition(
+    reading: ReadingText?,
+    layout: TextLayoutResult?,
+    onReadingPosition: ((String, Int) -> Double?) -> Unit,
+) {
+    val report by rememberUpdatedState(onReadingPosition)
+    LaunchedEffect(reading, layout) {
+        if (reading != null && layout != null) {
+            report { script, offset ->
+                if (reading.source == script) reading.displayOffset(offset)?.let(layout::fractionAt) else null
+            }
+        }
+    }
+}
+
+private fun TextLayoutResult.fractionAt(anchor: Int): Double? {
     if (anchor !in layoutInput.text.indices || size.height <= 0) return null
     return (getLineTop(getLineForOffset(anchor)) / size.height.toDouble()).coerceIn(0.0, 1.0)
 }

@@ -1,6 +1,6 @@
 # Task board
 
-Snapshot of open GitHub Issues on 2026-11-29 before pushing the changes for issue #17. See GitHub for current status.
+Snapshot of open GitHub Issues on 2026-11-29 before pushing blank-line skipping. See GitHub for current status.
 
 | Issue | Task | Responsible AI | Status at snapshot |
 | --- | --- | --- | --- |
@@ -15,4 +15,5 @@ Snapshot of open GitHub Issues on 2026-11-29 before pushing the changes for issu
 | [#14](https://github.com/rickevans86/Teleprompter/issues/14) | Refresh the Android interface for phones and tablets | codex | review |
 | [#15](https://github.com/rickevans86/Teleprompter/issues/15) | Correct the app display name to Teleprompter | codex | review |
 | [#16](https://github.com/rickevans86/Teleprompter/issues/16) | Import TXT and Markdown scripts on Android | codex | review |
-| [#17](https://github.com/rickevans86/Teleprompter/issues/17) | Follow spoken words on the host and synced displays | codex | in-progress |
+| [#17](https://github.com/rickevans86/Teleprompter/issues/17) | Follow spoken words on the host and synced displays | codex | review |
+| [#18](https://github.com/rickevans86/Teleprompter/issues/18) | Skip blank lines during teleprompter playback | codex | in-progress |

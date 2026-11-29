@@ -78,3 +78,7 @@ TXT and Markdown imports open as new editable drafts and use the existing Room s
 ## 2026-11-29 · On-device speech and script anchors
 
 Speech recognition runs on the host through Android’s on-device recognizer. A nullable UTF-16 text anchor in playback state lets each display locate the same word using its own layout. Older clients use the host’s fractional position.
+
+## 2026-11-29 · Blank lines in playback
+
+Filter empty and whitespace-only lines in the shared renderer. Keep the original script and wire offsets for speech matching and map to positions in the filtered display.
