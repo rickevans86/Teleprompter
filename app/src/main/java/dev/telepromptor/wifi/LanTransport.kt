@@ -5,10 +5,12 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dev.telepromptor.bluetooth.LinkAttempt
 import dev.telepromptor.bluetooth.LinkEvent
 import dev.telepromptor.bluetooth.Transport
+import dev.telepromptor.bluetooth.finishConnection
 import dev.telepromptor.bluetooth.readWireLine
 import dev.telepromptor.protocol.Kind
 import dev.telepromptor.protocol.Message
 import dev.telepromptor.protocol.Wire
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -21,21 +23,25 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.io.DataInputStream
 import java.io.IOException
+import java.net.ConnectException
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
+import java.net.SocketTimeoutException
+import java.security.GeneralSecurityException
 import java.security.MessageDigest
+import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
 import javax.net.ssl.SSLServerSocket
 import javax.net.ssl.SSLSocket
-import kotlin.coroutines.resume
 
 private const val HANDSHAKE_TIMEOUT_MS = 5_000
 internal const val LAN_PEER_PREFIX = "wifi/"
 
 data class WifiHosting(
     val code: String? = null,
+    val endpoint: String? = null,
     val status: String? = null,
 )
 
@@ -109,7 +115,7 @@ class LanTransport
                 synchronized(lock) {
                     if (ticket != generation) return
                     server = active
-                    hostingState.value = WifiHosting(code = pair.encode())
+                    hostingState.value = WifiHosting(code = pair.encode(), endpoint = "${pair.address}:${pair.port}")
                 }
                 while (true) authenticateClient(active.accept() as SSLSocket, pair, ticket)
             } catch (_: Exception) {
@@ -155,51 +161,85 @@ class LanTransport
 
         internal suspend fun connect(pair: PairingCode): LinkAttempt =
             suspendCancellableCoroutine { result ->
-                val job =
-                    scope.launch {
-                        var pending: Socket? = null
-                        var failure = "Can’t reach the Wi-Fi host. Use the same network or hotspot and scan a fresh code."
-                        try {
-                            val raw = Socket()
-                            pending = raw
-                            result.invokeOnCancellation { scope.launch { runCatching { raw.close() } } }
-                            if (!result.isActive) return@launch
-                            val address = InetAddress.getByName(pair.address)
-                            wifiNetwork(context, address)?.bindSocket(raw)
-                            raw.connect(InetSocketAddress(address, pair.port), HANDSHAKE_TIMEOUT_MS)
-                            failure = "Wi-Fi host reached, but the secure connection failed. Stop Wi-Fi sharing and scan a fresh code."
-                            val socket =
-                                clientTls(pair.fingerprint)
-                                    .socketFactory
-                                    .createSocket(raw, pair.address, pair.port, true) as SSLSocket
-                            pending = socket
-                            socket.enabledProtocols = modernTls(socket.supportedProtocols)
-                            socket.soTimeout = HANDSHAKE_TIMEOUT_MS
-                            socket.startHandshake()
-                            failure = "Wi-Fi pairing declined. Scan the current code and check for a free client slot."
-                            socket.outputStream.write(pair.token.encodeToByteArray())
-                            socket.outputStream.flush()
-                            if (socket.inputStream.read() != 1) throw IOException("Host refused pairing")
-                            socket.soTimeout = 0
-                            val peer = synchronized(lock) { if (result.isActive) attach(socket) else null }
-                            if (peer != null) pending = null
-                            if (result.isActive) result.resume(peer?.let { LinkAttempt.Opened(it) } ?: LinkAttempt.Failed(failure))
-                        } catch (_: SecurityException) {
-                            if (result.isActive) {
-                                result.resume(
-                                    LinkAttempt.Failed(
-                                        "Allow local network access in Android Settings before using Wi-Fi pairing.",
-                                    ),
-                                )
+                val pending = AtomicReference<Socket?>()
+                result.invokeOnCancellation {
+                    scope.launch { runCatching { pending.getAndSet(null)?.close() } }
+                }
+                scope.launch {
+                    var attached = false
+                    var failure: String? = null
+                    try {
+                        val raw =
+                            openTcp(pair) { socket ->
+                                pending.set(socket)
+                                if (!result.isActive) throw CancellationException()
                             }
-                        } catch (_: Exception) {
-                            if (result.isActive) result.resume(LinkAttempt.Failed(failure))
-                        } finally {
-                            runCatching { pending?.close() }
-                        }
+                        failure = "Wi-Fi host reached, but the secure connection failed. Stop Wi-Fi sharing and scan a fresh code."
+                        val socket =
+                            clientTls(pair.fingerprint)
+                                .socketFactory
+                                .createSocket(raw, pair.address, pair.port, true) as SSLSocket
+                        pending.set(socket)
+                        if (!result.isActive) return@launch
+                        socket.enabledProtocols = modernTls(socket.supportedProtocols)
+                        socket.soTimeout = HANDSHAKE_TIMEOUT_MS
+                        socket.startHandshake()
+                        failure = "Wi-Fi pairing declined. Scan the current code and check for a free client slot."
+                        socket.outputStream.write(pair.token.encodeToByteArray())
+                        socket.outputStream.flush()
+                        if (socket.inputStream.read() != 1) throw IOException("Host refused pairing")
+                        socket.soTimeout = 0
+                        val peer = synchronized(lock) { if (result.isActive) attach(socket) else null }
+                        attached = peer != null
+                        result.finishConnection(peer?.let { LinkAttempt.Opened(it) } ?: LinkAttempt.Failed(failure))
+                    } catch (_: SecurityException) {
+                        result.finishConnection(LinkAttempt.Failed("Allow local network access before using Wi-Fi pairing."))
+                    } catch (error: IOException) {
+                        result.finishConnection(LinkAttempt.Failed(failure ?: tcpFailure(pair, error)))
+                    } catch (_: GeneralSecurityException) {
+                        result.finishConnection(LinkAttempt.Failed("Couldn’t set up secure Wi-Fi pairing. Scan a fresh code."))
+                    } finally {
+                        if (!attached) runCatching { pending.getAndSet(null)?.close() }
                     }
-                result.invokeOnCancellation { job.cancel() }
+                }
             }
+
+        private fun openTcp(
+            pair: PairingCode,
+            track: (Socket) -> Unit,
+        ): Socket {
+            val address = InetAddress.getByName(pair.address)
+            val endpoint = InetSocketAddress(address, pair.port)
+            val wifi = wifiNetwork(context, address)
+            val preferred = wifi?.let { network -> { connectSocket(network.socketFactory.createSocket(), endpoint, track) } }
+            return connectWithRouteFallback(preferred) { connectSocket(Socket(), endpoint, track) }
+        }
+
+        private fun connectSocket(
+            socket: Socket,
+            endpoint: InetSocketAddress,
+            track: (Socket) -> Unit,
+        ): Socket {
+            try {
+                track(socket)
+                socket.connect(endpoint, HANDSHAKE_TIMEOUT_MS)
+                return socket
+            } finally {
+                if (!socket.isConnected) runCatching { socket.close() }
+            }
+        }
+
+        private fun tcpFailure(
+            pair: PairingCode,
+            error: Exception,
+        ): String {
+            val endpoint = "${pair.address}:${pair.port}"
+            return when (error) {
+                is SocketTimeoutException -> "No reply from $endpoint. Try the host phone’s hotspot and scan a fresh code."
+                is ConnectException -> "Couldn’t open $endpoint. Check that the host still shows that address and scan a fresh code."
+                else -> "Can’t route to $endpoint. Use the host phone’s hotspot and scan a fresh code."
+            }
+        }
 
         private fun attach(socket: SSLSocket): String? {
             val peer = "$LAN_PEER_PREFIX${++nextPeer}"

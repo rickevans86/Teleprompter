@@ -2,18 +2,18 @@
 
 **Agent** — Codex
 
-**Completed** — Updated Bluetooth bonding, Wi-Fi host certificate selection, shared session refusal handling, and client failure messages. Added troubleshooting steps to the README.
+**Completed** — Followed up on Rick’s screenshots for [issue #12](https://github.com/rickevans86/Teleprompter/issues/12). Added a Wi-Fi route retry, clearer TCP errors, host listener details, and Bluetooth discovery shutdown before RFCOMM.
 
-**In progress** — Independent review and physical retest of [issue #12](https://github.com/rickevans86/Teleprompter/issues/12).
+**In progress** — Independent review and physical retest.
 
-**Branch/commit** — `main`. The issue links the implementation commit.
+**Branch/commit** — `main`. Issue #12 links the implementation commit.
 
-**Tests** — Both APK assemblies, 25 JVM tests, ktlint, detekt, and JDK TLS loopback passed. Android instrumentation and two-device pairing: Not run. No device or hardware-enabled emulator was available locally.
+**Tests** — Debug and instrumentation APK assembly, 28 JVM tests, ktlint, and detekt passed. Android instrumentation and physical two-device pairing: Not run. No Android device or hardware-enabled emulator was available.
 
-**Blockers** — The earlier QR build reached v1.1.7, but Rick reported connection failures over both transports. The earlier Android CI UI job could not access KVM. Rick has yet to name an independent reviewer for issue #12.
+**Blockers** — The screenshots establish the failure stage but do not establish the cause on Rick’s network. Rick has yet to name an independent reviewer.
 
-**Next action** — Check the signed release, update both devices, and retry Bluetooth and Wi-Fi. If pairing fails, collect the tablet's new stage-specific message.
+**Next action** — Install the signed update on both devices and retest. If Wi-Fi still fails, connect the tablet to the host phone’s hotspot, then restart sharing and scan a fresh code. For Bluetooth, confirm the host shows **Waiting for clients**.
 
 **Shared records updated** — Yes
 
-**Remote synchronization** — Confirmed against main at `8bd599e` before preparing the fix.
+**Remote synchronization** — Confirmed with main at `ddb0002` before preparing the follow-up commit.

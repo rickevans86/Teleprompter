@@ -55,3 +55,8 @@
 - Added Bluetooth bonding before opening RFCOMM, explicit Wi-Fi host key selection, and connection messages for link, TLS, and session failures.
 - Fixed handling of a disconnect before HELLO and verified the host's fourth-client refusal in the existing protocol test.
 - Built both APKs and passed 25 JVM tests, ktlint, and detekt. A local JDK TLS loopback accepted the correct pin and rejected a mismatch. Android instrumentation and physical pairing were not run because no suitable Android device or emulator was available.
+
+## 2026-11-29 · Codex · Issue #12 follow-up
+
+- Rick’s screenshots showed failures before Wi-Fi TLS or the Bluetooth session handshake. Added a Wi-Fi route retry, host listener details, and Bluetooth discovery shutdown before opening RFCOMM.
+- Built the debug and instrumentation APKs. All 28 JVM tests, ktlint, and detekt passed. Android instrumentation and a physical two-device retest were not run because no Android device or hardware-enabled emulator was available.

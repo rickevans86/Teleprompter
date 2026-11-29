@@ -28,6 +28,7 @@ internal fun HostConnections(
     val context = LocalContext.current
     val hosting by live.wifi.hosting.collectAsStateWithLifecycle()
     val view by live.session.view.collectAsStateWithLifecycle()
+    val bluetoothStatus by live.radio.listening.collectAsStateWithLifecycle()
     var error by remember { mutableStateOf<String?>(null) }
     val start =
         wifiAccess(
@@ -55,12 +56,14 @@ internal fun HostConnections(
             Button(onClick = start) { Text("Show Wi-Fi QR code") }
         } else {
             val bitmap = remember(code) { BarcodeEncoder().encodeBitmap(code, BarcodeFormat.QR_CODE, 384, 384).asImageBitmap() }
+            hosting.endpoint?.let { Text("Wi-Fi listening at $it") }
             Image(bitmap, contentDescription = "Wi-Fi pairing QR code", modifier = Modifier.size(240.dp))
             Text("On the other phone, choose CLIENT and scan this code. Share it only with people who can see your script.")
             TextButton(onClick = live.wifi::stopListening) { Text("Stop Wi-Fi sharing") }
         }
         hosting.status?.let { Text(it) }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        Text("Bluetooth · ${bluetoothStatus.ifBlank { "Hosting is off" }}")
         OutlinedButton(bluetooth) { Text("Use Bluetooth") }
         Text("${view.peers.size} of 3 clients connected")
         view.peers.forEach { (id, name) ->

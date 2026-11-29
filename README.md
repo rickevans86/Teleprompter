@@ -62,7 +62,7 @@ The QR code authorizes access to the current Wi-Fi sharing session. Keep it priv
 ### If a client cannot connect
 
 - For Bluetooth, make sure the host shows **Waiting for clients** under **Clients → Use Bluetooth**. If pairing does not finish after you pick the host, pair the two devices in Android Bluetooth settings and retry in Telepromptor.
-- For Wi-Fi, keep **Show Wi-Fi QR code** active on the host and scan the current code. If the tablet cannot reach the host, try a phone hotspot to rule out Wi-Fi client isolation.
+- For Wi-Fi, keep **Show Wi-Fi QR code** active on the host and scan the current code. Compare the host’s **Wi-Fi listening at** address with the address in the tablet’s connection message. If there is no reply, turn on a hotspot on the host phone, connect the tablet to it, restart Wi-Fi sharing in Telepromptor, and scan the new code.
 - The client shows whether the failure happened while opening the link, securing the Wi-Fi connection, or starting the Telepromptor session.
 
 ## Voice scrolling

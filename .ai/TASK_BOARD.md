@@ -1,6 +1,6 @@
 # Task board
 
-Snapshot of open GitHub Issues on 2026-11-29 before pushing the connection follow-up. Check the linked Issue for its current assignment and status.
+Snapshot of open GitHub Issues on 2026-11-29 before pushing the socket follow-up. Check the linked Issue for its current assignment and status.
 
 | Issue | Task | Responsible AI | Status at snapshot |
 | --- | --- | --- | --- |

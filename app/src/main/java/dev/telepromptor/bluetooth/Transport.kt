@@ -1,8 +1,10 @@
 package dev.telepromptor.bluetooth
 
+import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.receiveAsFlow
+import kotlin.coroutines.resume
 
 sealed interface LinkEvent {
     val peer: String
@@ -29,6 +31,10 @@ sealed interface LinkAttempt {
     data class Failed(
         val message: String,
     ) : LinkAttempt
+}
+
+internal fun CancellableContinuation<LinkAttempt>.finishConnection(attempt: LinkAttempt) {
+    if (isActive) resume(attempt)
 }
 
 interface Transport {

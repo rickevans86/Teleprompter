@@ -1,13 +1,13 @@
 package dev.telepromptor.bluetooth
 
 import android.annotation.SuppressLint
+import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothServerSocket
 import android.bluetooth.BluetoothSocket
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
-import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -24,7 +24,6 @@ import java.io.IOException
 import java.util.UUID
 import javax.inject.Inject
 import javax.inject.Singleton
-import kotlin.coroutines.resume
 
 private val APP_UUID = UUID.fromString("e68d9913-0044-4c17-810a-7652e57ca4cd")
 
@@ -126,6 +125,10 @@ class RfcommTransport
                                 return@launch
                             }
                             if (!result.isActive) return@launch
+                            if (!stopDiscovery(radio)) {
+                                result.finishConnection(LinkAttempt.Failed("Bluetooth is still scanning. Wait a moment and retry."))
+                                return@launch
+                            }
                             val socket = device.createRfcommSocketToServiceRecord(APP_UUID)
                             pending = socket
                             result.invokeOnCancellation { scope.launch { runCatching { socket.close() } } }
@@ -150,6 +153,14 @@ class RfcommTransport
                 result.invokeOnCancellation { job.cancel() }
             }
 
+        private suspend fun stopDiscovery(radio: BluetoothAdapter): Boolean {
+            radio.cancelDiscovery()
+            return withTimeoutOrNull(4_000) {
+                while (radio.isDiscovering) delay(100)
+                true
+            } ?: false
+        }
+
         private suspend fun awaitBond(device: BluetoothDevice): Boolean {
             val initial = device.bondState
             return when {
@@ -167,10 +178,6 @@ class RfcommTransport
                         state == BluetoothDevice.BOND_BONDED
                     } ?: false
             }
-        }
-
-        private fun CancellableContinuation<LinkAttempt>.finishConnection(attempt: LinkAttempt) {
-            if (isActive) resume(attempt)
         }
 
         @Suppress("ReturnCount")

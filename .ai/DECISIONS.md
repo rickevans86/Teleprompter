@@ -50,3 +50,7 @@ Rick approved QR pairing alongside Bluetooth for issue #11. The host binds a TLS
 ## 2026-11-29 · Connection stages and host identity
 
 For issue #12, Codex retained secure Bluetooth RFCOMM and pinned Wi-Fi TLS. Bluetooth bonding now precedes the socket connection. Wi-Fi uses an explicit TLS key manager for the Android KeyStore entry identified by the QR fingerprint. The client reports which stage failed without showing tokens, keys, or raw socket errors.
+
+## 2026-11-29 · Socket route retry
+
+For issue #12, the client tries the matching Android Wi-Fi network first and retries the same QR address and port on the default route after an I/O failure. Both routes use the same TLS pin and pairing token. Bluetooth waits for discovery to stop before opening the secure link. Codex implemented the change.
