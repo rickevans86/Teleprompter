@@ -1,20 +1,24 @@
 package dev.telepromptor.bluetooth
 
 import android.annotation.SuppressLint
+import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothServerSocket
 import android.bluetooth.BluetoothSocket
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.BufferedInputStream
 import java.io.IOException
 import java.util.UUID
@@ -105,7 +109,7 @@ class RfcommTransport
             scope.launch { runCatching { previous?.close() } }
         }
 
-        suspend fun connect(address: String): String? =
+        suspend fun connect(address: String): LinkAttempt =
             suspendCancellableCoroutine { result ->
                 val job =
                     scope.launch {
@@ -113,23 +117,61 @@ class RfcommTransport
                         try {
                             val radio = adapter ?: throw IOException("Bluetooth unavailable")
                             if (!result.isActive) return@launch
-                            val socket = radio.getRemoteDevice(address).createRfcommSocketToServiceRecord(APP_UUID)
+                            radio.cancelDiscovery()
+                            val device = radio.getRemoteDevice(address)
+                            if (!awaitBond(device)) {
+                                result.finishConnection(
+                                    LinkAttempt.Failed("Pairing didn’t finish. Pair in Android Bluetooth settings and retry."),
+                                )
+                                return@launch
+                            }
+                            if (!result.isActive) return@launch
+                            val socket = device.createRfcommSocketToServiceRecord(APP_UUID)
                             pending = socket
                             result.invokeOnCancellation { scope.launch { runCatching { socket.close() } } }
                             if (!result.isActive) return@launch
-                            radio.cancelDiscovery()
                             socket.connect()
                             val peer = synchronized(lock) { if (result.isActive) attach(socket) else null }
                             if (peer != null) pending = null
-                            if (result.isActive) result.resume(peer)
+                            result.finishConnection(
+                                peer?.let { LinkAttempt.Opened(it) }
+                                    ?: LinkAttempt.Failed("This Bluetooth device is already connected."),
+                            )
+                        } catch (_: SecurityException) {
+                            result.finishConnection(LinkAttempt.Failed("Allow Nearby devices access before connecting over Bluetooth."))
                         } catch (_: Exception) {
-                            if (result.isActive) result.resume(null)
+                            result.finishConnection(
+                                LinkAttempt.Failed("Bluetooth link failed. On the host, go to Clients → Use Bluetooth → Start hosting."),
+                            )
                         } finally {
                             runCatching { pending?.close() }
                         }
                     }
                 result.invokeOnCancellation { job.cancel() }
             }
+
+        private suspend fun awaitBond(device: BluetoothDevice): Boolean {
+            val initial = device.bondState
+            return when {
+                initial == BluetoothDevice.BOND_BONDED -> true
+                initial == BluetoothDevice.BOND_NONE && !device.createBond() -> false
+                else ->
+                    withTimeoutOrNull(25_000) {
+                        var started = initial == BluetoothDevice.BOND_BONDING
+                        var state = device.bondState
+                        while (state != BluetoothDevice.BOND_BONDED && (state != BluetoothDevice.BOND_NONE || !started)) {
+                            if (state == BluetoothDevice.BOND_BONDING) started = true
+                            delay(250)
+                            state = device.bondState
+                        }
+                        state == BluetoothDevice.BOND_BONDED
+                    } ?: false
+            }
+        }
+
+        private fun CancellableContinuation<LinkAttempt>.finishConnection(attempt: LinkAttempt) {
+            if (isActive) resume(attempt)
+        }
 
         @Suppress("ReturnCount")
         private fun attach(socket: BluetoothSocket): String? {

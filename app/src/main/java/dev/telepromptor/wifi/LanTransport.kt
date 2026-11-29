@@ -2,6 +2,7 @@ package dev.telepromptor.wifi
 
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
+import dev.telepromptor.bluetooth.LinkAttempt
 import dev.telepromptor.bluetooth.LinkEvent
 import dev.telepromptor.bluetooth.Transport
 import dev.telepromptor.bluetooth.readWireLine
@@ -152,11 +153,12 @@ class LanTransport
             if (!accepted) runCatching { socket.close() }
         }
 
-        internal suspend fun connect(pair: PairingCode): String? =
+        internal suspend fun connect(pair: PairingCode): LinkAttempt =
             suspendCancellableCoroutine { result ->
                 val job =
                     scope.launch {
                         var pending: Socket? = null
+                        var failure = "Can’t reach the Wi-Fi host. Use the same network or hotspot and scan a fresh code."
                         try {
                             val raw = Socket()
                             pending = raw
@@ -165,6 +167,7 @@ class LanTransport
                             val address = InetAddress.getByName(pair.address)
                             wifiNetwork(context, address)?.bindSocket(raw)
                             raw.connect(InetSocketAddress(address, pair.port), HANDSHAKE_TIMEOUT_MS)
+                            failure = "Wi-Fi host reached, but the secure connection failed. Stop Wi-Fi sharing and scan a fresh code."
                             val socket =
                                 clientTls(pair.fingerprint)
                                     .socketFactory
@@ -173,15 +176,24 @@ class LanTransport
                             socket.enabledProtocols = modernTls(socket.supportedProtocols)
                             socket.soTimeout = HANDSHAKE_TIMEOUT_MS
                             socket.startHandshake()
+                            failure = "Wi-Fi pairing declined. Scan the current code and check for a free client slot."
                             socket.outputStream.write(pair.token.encodeToByteArray())
                             socket.outputStream.flush()
                             if (socket.inputStream.read() != 1) throw IOException("Host refused pairing")
                             socket.soTimeout = 0
                             val peer = synchronized(lock) { if (result.isActive) attach(socket) else null }
                             if (peer != null) pending = null
-                            if (result.isActive) result.resume(peer)
+                            if (result.isActive) result.resume(peer?.let { LinkAttempt.Opened(it) } ?: LinkAttempt.Failed(failure))
+                        } catch (_: SecurityException) {
+                            if (result.isActive) {
+                                result.resume(
+                                    LinkAttempt.Failed(
+                                        "Allow local network access in Android Settings before using Wi-Fi pairing.",
+                                    ),
+                                )
+                            }
                         } catch (_: Exception) {
-                            if (result.isActive) result.resume(null)
+                            if (result.isActive) result.resume(LinkAttempt.Failed(failure))
                         } finally {
                             runCatching { pending?.close() }
                         }

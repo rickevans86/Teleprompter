@@ -46,3 +46,7 @@ Recorded by Claude under [issue #9](https://github.com/rickevans86/Teleprompter/
 ## 2026-11-29 · Optional local Wi-Fi QR pairing
 
 Rick approved QR pairing alongside Bluetooth for issue #11. The host binds a TLS listener to a private Wi-Fi IPv4 address. The QR code carries the address, port, a certificate pin, and a random token that expires when Wi-Fi sharing stops. Both transports feed the existing playback session. Pairing does not require internet access. Codex implemented the change.
+
+## 2026-11-29 · Connection stages and host identity
+
+For issue #12, Codex retained secure Bluetooth RFCOMM and pinned Wi-Fi TLS. Bluetooth bonding now precedes the socket connection. Wi-Fi uses an explicit TLS key manager for the Android KeyStore entry identified by the QR fingerprint. The client reports which stage failed without showing tokens, keys, or raw socket errors.

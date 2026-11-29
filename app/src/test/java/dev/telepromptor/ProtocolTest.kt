@@ -86,6 +86,7 @@ class ProtocolTest {
                     client.view.value.peers
                         .isNotEmpty(),
                 )
+                assertEquals(index >= 3, client.view.value.removedByHost)
             }
             assertEquals(3, host.view.value.peers.size)
         }

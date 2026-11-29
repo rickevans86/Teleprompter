@@ -3,6 +3,7 @@ package dev.telepromptor.ui.client
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.telepromptor.bluetooth.LinkAttempt
 import dev.telepromptor.bluetooth.LiveSession
 import dev.telepromptor.protocol.RetryDelay
 import dev.telepromptor.protocol.Role
@@ -44,7 +45,7 @@ class ClientModel
             }
         }
 
-        private fun connectTo(open: suspend () -> String?) {
+        private fun connectTo(open: suspend () -> LinkAttempt) {
             if (connectionJob?.isActive == true) return
             val session = live.session
             session.begin(Role.CLIENT)
@@ -54,7 +55,8 @@ class ClientModel
                     val retry = RetryDelay()
                     var hasConnected = false
                     while (isActive) {
-                        val peer = withTimeoutOrNull(20_000) { open() }
+                        val attempt = withTimeoutOrNull(40_000) { open() }
+                        val peer = (attempt as? LinkAttempt.Opened)?.peer
                         var negotiated = false
                         try {
                             if (peer != null) {
@@ -63,7 +65,8 @@ class ClientModel
                                         session.view.first { peer in it.peers || it.removedByHost }
                                     }
                                 if (ready?.removedByHost == true) {
-                                    mutableConnection.value = ClientConnection("Disconnected by host")
+                                    mutableConnection.value =
+                                        ClientConnection("Host declined the connection. Check for a free client slot.")
                                     session.endIf(Role.CLIENT)
                                     return@launch
                                 }
@@ -84,7 +87,7 @@ class ClientModel
                             if (peer != null && !negotiated) live.closeLink(peer)
                         }
                         if (!hasConnected) {
-                            mutableConnection.value = ClientConnection("Could not connect. Check the host and try again.")
+                            mutableConnection.value = ClientConnection(connectionFailure(attempt))
                             session.endIf(Role.CLIENT)
                             return@launch
                         }
@@ -105,4 +108,11 @@ class ClientModel
             disconnect()
             super.onCleared()
         }
+    }
+
+private fun connectionFailure(attempt: LinkAttempt?): String =
+    when (attempt) {
+        is LinkAttempt.Failed -> attempt.message
+        is LinkAttempt.Opened -> "Link opened, but the host didn’t start a Telepromptor session. Restart hosting and retry."
+        null -> "Connection timed out. Check the host and try again."
     }

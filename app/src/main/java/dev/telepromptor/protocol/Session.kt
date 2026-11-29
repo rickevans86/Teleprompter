@@ -186,7 +186,7 @@ class Session(
     ) {
         val peer = peers[event.peer] ?: return
         val message = Wire.decode(event.value) ?: return
-        if (peer.name == null && message.type != Kind.HELLO) return
+        if (peer.name == null && message.type !in setOf(Kind.HELLO, Kind.DISCONNECT)) return
         peer.lastSeen = now()
         when (message.type) {
             Kind.HELLO -> hello(event.peer, peer, message, localRole)

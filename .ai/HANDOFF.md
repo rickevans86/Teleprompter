@@ -2,18 +2,18 @@
 
 **Agent** — Codex
 
-**Completed** — Integrated Claude’s CI, updater, and release PRs #5, #6, #8, and #10. Added optional Wi-Fi QR pairing to the host and client connection screens under [issue #11](https://github.com/rickevans86/Teleprompter/issues/11).
+**Completed** — Updated Bluetooth bonding, Wi-Fi host certificate selection, shared session refusal handling, and client failure messages. Added troubleshooting steps to the README.
 
-**In progress** — Independent review of issue #11 and physical two-phone testing.
+**In progress** — Independent review and physical retest of [issue #12](https://github.com/rickevans86/Teleprompter/issues/12).
 
-**Branch/commit** — `main`. Issue #11 links the QR implementation commit. The integrated release version correction is `9512f2d`.
+**Branch/commit** — `main`. The issue links the implementation commit.
 
-**Tests** — Debug APK and instrumentation test APK assembly succeeded. All 25 JVM tests, ktlint, and detekt passed. Android instrumentation and physical pairing: Not run. This workspace has no connected Android device or hardware-enabled emulator.
+**Tests** — Both APK assemblies, 25 JVM tests, ktlint, detekt, and JDK TLS loopback passed. Android instrumentation and two-device pairing: Not run. No device or hardware-enabled emulator was available locally.
 
-**Blockers** — Rick has yet to name an independent reviewer. At the last check, GitHub had queued the Android and signed release jobs without assigning a runner.
+**Blockers** — The earlier QR build reached v1.1.7, but Rick reported connection failures over both transports. The earlier Android CI UI job could not access KVM. Rick has yet to name an independent reviewer for issue #12.
 
-**Next action** — Verify QR pairing on two phones connected to the same Wi-Fi network or hotspot, then verify playback and reconnect. Review the changes in issue #11 and check the release run.
+**Next action** — Check the signed release, update both devices, and retry Bluetooth and Wi-Fi. If pairing fails, collect the tablet's new stage-specific message.
 
 **Shared records updated** — Yes
 
-**Remote synchronization** — Confirmed against main at `fab96ac` before preparing the QR implementation commit.
+**Remote synchronization** — Confirmed against main at `8bd599e` before preparing the fix.

@@ -21,6 +21,16 @@ sealed interface LinkEvent {
     ) : LinkEvent
 }
 
+sealed interface LinkAttempt {
+    data class Opened(
+        val peer: String,
+    ) : LinkAttempt
+
+    data class Failed(
+        val message: String,
+    ) : LinkAttempt
+}
+
 interface Transport {
     val events: Flow<LinkEvent>
 

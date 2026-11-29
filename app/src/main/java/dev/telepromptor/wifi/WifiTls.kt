@@ -9,12 +9,16 @@ import android.security.keystore.KeyProperties
 import java.net.Inet4Address
 import java.net.InetAddress
 import java.net.NetworkInterface
+import java.net.Socket
 import java.security.KeyPairGenerator
 import java.security.KeyStore
+import java.security.Principal
+import java.security.PrivateKey
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
-import javax.net.ssl.KeyManagerFactory
 import javax.net.ssl.SSLContext
+import javax.net.ssl.SSLEngine
+import javax.net.ssl.X509ExtendedKeyManager
 import javax.net.ssl.X509TrustManager
 import javax.security.auth.x500.X500Principal
 
@@ -82,9 +86,47 @@ internal fun hostTls(): Pair<SSLContext, ByteArray> {
             generateKeyPair()
         }
     }
-    val certificate = store.getCertificate(HOST_KEY).encoded
-    val keys = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm()).apply { init(store, null) }
-    return SSLContext.getInstance("TLS").apply { init(keys.keyManagers, null, null) } to certificate
+    val entry = store.getEntry(HOST_KEY, null) as KeyStore.PrivateKeyEntry
+    val host = HostKeyManager(entry.privateKey, entry.certificate as X509Certificate)
+    return SSLContext.getInstance("TLS").apply { init(arrayOf(host), null, null) } to entry.certificate.encoded
+}
+
+// Give Android TLS the exact KeyStore key whose certificate is encoded in the QR.
+private class HostKeyManager(
+    private val key: PrivateKey,
+    private val certificate: X509Certificate,
+) : X509ExtendedKeyManager() {
+    override fun getServerAliases(
+        keyType: String,
+        issuers: Array<out Principal>?,
+    ): Array<String>? = if (keyType.substringBefore('_') == key.algorithm) arrayOf(HOST_KEY) else null
+
+    override fun chooseServerAlias(
+        keyType: String,
+        issuers: Array<out Principal>?,
+        socket: Socket?,
+    ): String? = getServerAliases(keyType, issuers)?.firstOrNull()
+
+    override fun chooseEngineServerAlias(
+        keyType: String,
+        issuers: Array<out Principal>?,
+        engine: SSLEngine?,
+    ): String? = getServerAliases(keyType, issuers)?.firstOrNull()
+
+    override fun getCertificateChain(alias: String?): Array<X509Certificate>? = if (alias == HOST_KEY) arrayOf(certificate) else null
+
+    override fun getPrivateKey(alias: String?): PrivateKey? = key.takeIf { alias == HOST_KEY }
+
+    override fun getClientAliases(
+        keyType: String,
+        issuers: Array<out Principal>?,
+    ): Array<String>? = null
+
+    override fun chooseClientAlias(
+        keyTypes: Array<out String>,
+        issuers: Array<out Principal>?,
+        socket: Socket?,
+    ): String? = null
 }
 
 internal fun clientTls(fingerprint: String): SSLContext {

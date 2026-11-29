@@ -59,6 +59,12 @@ The host foreground notification can stop hosting. The live panel can preview a 
 
 The QR code authorizes access to the current Wi-Fi sharing session. Keep it private and tap **Stop Wi-Fi sharing** when finished. If guest Wi-Fi blocks communication between phones, try a hotspot or Bluetooth. Wi-Fi QR pairing uses a private IPv4 address, so IPv6-only networks are unsupported. Rescan if the host changes network or restarts Wi-Fi sharing.
 
+### If a client cannot connect
+
+- For Bluetooth, make sure the host shows **Waiting for clients** under **Clients → Use Bluetooth**. If pairing does not finish after you pick the host, pair the two devices in Android Bluetooth settings and retry in Telepromptor.
+- For Wi-Fi, keep **Show Wi-Fi QR code** active on the host and scan the current code. If the tablet cannot reach the host, try a phone hotspot to rule out Wi-Fi client isolation.
+- The client shows whether the failure happened while opening the link, securing the Wi-Fi connection, or starting the Telepromptor session.
+
 ## Voice scrolling
 
 In the host’s live panel, tap **Start voice scrolling** and grant microphone access. The script moves at the selected speed while you speak and pauses after about half a second of quiet. Connected clients follow the same playback. Tap **Stop voice** to pause and turn off the microphone. Use **Play** or **Restart** for manual playback and its optional countdown.
